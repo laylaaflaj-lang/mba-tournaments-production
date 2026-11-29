@@ -1131,7 +1131,7 @@ const firebaseConfig={
  messagingSenderId:'1072532890274',appId:'1:1072532890274:web:8687524cc30f473361adfb'
 };
 const fapp=initializeApp(firebaseConfig),auth=getAuth(fapp),db=getDatabase(fapp);
-const VERSION='7.6-production';
+const VERSION='7.6.1-production';
 const deep=x=>JSON.parse(JSON.stringify(x));
 const clean=s=>String(s??'').trim();
 const need=(v,msg)=>{if(!v)throw Error(msg)};
@@ -1952,7 +1952,7 @@ function accessView(){if(!isSuper())return card('User Roles','<p>Only Super Admi
  const editingExisting=!!selected;
  const activePermissions=Object.entries(existing.permissions||{}).filter(([,v])=>v).map(([k])=>k);
  const userFormIntro=editingExisting?`<div class="notice"><b>Editing existing account:</b> ${esc(existing.email||selected)}<br><small>UID: ${esc(selected)} — locked to protect this user's role.</small></div>`:`<div class="notice"><b>Adding a different account</b><br><small>Paste that person's own Firebase UID. An email address is only a label; it does not identify the account.</small></div>`;
- const form=`<form data-form="access" class="sub-form access-panel"><h3>Assign or Revoke User Permissions</h3><small class="mba756-version">V7.6 · Save confirmation</small>
+ const form=`<form data-form="access" class="sub-form access-panel"><h3>Assign or Revoke User Permissions</h3><small class="mba756-version">V7.6.1 · Save confirmation</small>
  ${userFormIntro}
  ${field('Firebase User UID (from their Copy UID button)','userUid',selected,'text',editingExisting?'required readonly maxlength="128"':'required maxlength="128" autocapitalize="off" spellcheck="false"')}
  ${field('User email (label)','userEmail',existing.email||accessRequests[selected]?.email||'','email','maxlength="160"')}
@@ -2674,7 +2674,7 @@ document.addEventListener('submit',async ev=>{
     if(extra.length)addTeam(n,String(data.get('poolName')||'Selected Players'),extra);
     store.tournaments.push(n);store.selected=n.id;page='tournaments';tournamentPanel='details';
    }
-   else{t.venueUrl=safeVenueUrl(data.get('venueUrl'));t.name=name;t.date=String(data.get('date')||'');if(t.format!==String(data.get('format')))maybeWarnChanges(t);t.format=String(data.get('format'));const mba36NewMode=String(data.get('mba36-registration-mode')||'team');need(['team','direct'].includes(mba36NewMode),'Invalid registration mode');if(mba36NewMode!==(t.registrationMode||'team')&&(t.categories.some(c=>c.entrants.length)||t.fixtures.length))throw Error('Cannot change registration type after entries/fixtures exist. Create a new tournament instead.');t.registrationMode=mba36NewMode;const mba36NewRules=mba36RulesFromForm(data);if(JSON.stringify(mba36NewRules)!==JSON.stringify(t.rules)){need(!t.fixtures.some(m=>t.results[m.id]),'Cannot change tournament scoring rules after any results are saved.');maybeWarnChanges(t);t.rules=mba36NewRules;}mba37ReadSettings(data,t);const courts=+data.get('courts');if(t.courts!==courts){maybeWarnChanges(t);t.courts=courts}}
+   else{t.venueUrl=safeVenueUrl(data.get('venueUrl'));t.name=name;t.date=String(data.get('date')||'');if(t.format!==String(data.get('format')))maybeWarnChanges(t);t.format=String(data.get('format'));const mba36NewMode=String(data.get('mba36-registration-mode')||'team');need(['team','direct'].includes(mba36NewMode),'Invalid registration mode');if(mba36NewMode!==(t.registrationMode||'team')&&(t.categories.some(c=>c.entrants.length)||t.fixtures.length))throw Error('Cannot change registration type after entries/fixtures exist. Create a new tournament instead.');t.registrationMode=mba36NewMode;const mba36NewRules={...t.rules,...mba36RulesFromForm(data),bestOf:t.rules?.bestOf??1};if(mba761ScoreSignature(mba36NewRules)!==mba761ScoreSignature(t.rules)){need(!t.fixtures.some(m=>t.results[m.id]),'Actual scoring changes are locked for recorded matches. Keep existing scoring values; other tournament details can be saved. For Keralaotsavam, use scoring overrides for unstarted matches.');maybeWarnChanges(t);t.rules=mba36NewRules;}mba37ReadSettings(data,t);const courts=+data.get('courts');if(t.courts!==courts){maybeWarnChanges(t);t.courts=courts}}
   }else if(kind==='new-team'){
    const typed=String(data.get('players')||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean),picked=data.getAll('reusePlayer').map(s=>String(s).trim()).filter(Boolean);
    const merged=[...new Map([...typed,...picked].map(name=>[name.normalize('NFKC').toLocaleLowerCase(),name])).values()];
@@ -3316,6 +3316,11 @@ document.addEventListener('click',event=>{
 /* MBA_V36_REGISTRATION_KNOCKOUT - source patch for Production V3.5.
    Does not migrate or delete existing fixtures, teams, or saved scores. */
 const mba36RegistrationType = c => c?.playType || (/double|ഡബിൾ/i.test(c?.name||'')?'doubles':'singles');
+/* Compare score semantics, not Firebase's object property order or missing null fields. */
+function mba761ScoreSignature(r){
+ const x={...defaultRules(),...(r||{})};
+ return JSON.stringify([Number(x.target),Boolean(x.winByTwo),x.cutoff==null||x.cutoff===''?null:Number(x.cutoff),Number(x.winPoints),Number(x.lossPoints),Number(x.bestOf)]);
+}
 function mba36RulesFromForm(data){
  const rules={target:Number(data.get('mba36-target')||21),winByTwo:data.has('mba36-win-two'),
    cutoff:data.get('mba36-cutoff')===''?null:Number(data.get('mba36-cutoff')),winPoints:Number(data.get('mba36-winpoints')||0),lossPoints:Number(data.get('mba36-losspoints')||0),bestOf:1};
@@ -4434,9 +4439,7 @@ async function mba372SaveCommittee(form){
  if(!can('feesWrite')||!editScope(active()?.id))throw Error('Fee manager + tournament-edit permission required.');
  const arr=[...new Set(String(new FormData(form).get('names')||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];
  if(arr.length>75||arr.some(x=>x.length>100))throw Error('Maximum 75 committee names, each up to 100 characters.');
- const fee=finance.config?.feePerPlayer??active()?.registrationFeePerPlayer;
- if(fee==null)throw Error('Save the default tournament fee first (including ₹0 for a free tournament).');
- await update(ref(db,'v3/finance/'+active().id+'/config'),{feePerPlayer:Number(fee),committeeMembers:arr,updatedAt:Date.now(),updatedBy:authUser.uid});
+ await update(ref(db,'v3/finance/'+active().id+'/config'),{committeeMembers:arr.length?arr:null,updatedAt:Date.now(),updatedBy:authUser.uid});
  notice='Committee names saved.';render();
 }
 async function mba372CorrectExpense(id,remove=false,fields=null){
@@ -7425,7 +7428,7 @@ async function mbaV752SaveMember(tid,kind,old,name){
  const latest=(await get(cfg)).val()||{};
  if(JSON.stringify(latest.committeeMembers||[])!==JSON.stringify(current.committeeMembers||[]))throw Error('Committee changed. Refresh and retry.');
  const data={committeeMembers:next.length?next:null,updatedAt:Date.now(),updatedBy:authUser.uid};
- const fee=latest.feePerPlayer??t.registrationFeePerPlayer;if(fee!=null)data.feePerPlayer=Number(fee);
+ // Committee management must not create or change fee amounts.
  await update(cfg,data);
  if(active()?.id===tid){finance.config={...latest,...data};notice='Committee member '+(kind==='delete'?'deleted':'saved')+'.';render();}
  mba756SaveDialog('success',kind==='delete'?'Committee Member Removed!':'Committee Member Successfully Saved!','Committee changes saved to Firebase.',[['Tournament',t.name],['Member',kind==='delete'?old:name]],null,'Previous receipts are retained.');
@@ -7590,7 +7593,7 @@ function mba756SaveDialog(state,heading,message,rows=[],permissions=[],note=''){
  d.innerHTML='<div class="mba756-dialog-body"><div class="mba756-symbol" aria-hidden="true">'+symbol+'</div><h2 id="mba756-save-title">'+esc(heading)+'</h2><p class="mba756-message" role="status">'+esc(message)+'</p>'+
  (rows.length?'<dl>'+rows.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd class="'+(k==='Payment Status'?'mba757-status '+(v==='PAID'||v==='NO FEE'?'paid':v==='PARTIAL'?'partial':'unpaid'):'')+'">'+esc(v)+'</dd></div>').join('')+'</dl>':'')+
  (state==='success'&&rows.length&&permissions!==null?'<h3>Saved permissions</h3><ul>'+ (permissions.length?permissions.map(p=>'<li>✓ '+esc(p)+'</li>').join(''):'<li>No permissions selected</li>')+'</ul>':'')+
- (note?'<p class="mba756-note">'+esc(note)+'</p>':'')+'<small class="mba756-version">V7.6</small>'+
+ (note?'<p class="mba756-note">'+esc(note)+'</p>':'')+'<small class="mba756-version">V7.6.1</small>'+
  (state==='pending'?'':state==='confirm'?'<div class="mba757-actions"><button type="button" class="mba757-cancel" data-mba756-ok>Cancel</button><button type="button" class="mba756-ok" data-mba757-confirm>Confirm &amp; Save</button></div>':'<button type="button" class="mba756-ok" data-mba756-ok>OK</button>')+'</div>';
  if(!d.open){try{d.showModal()}catch{d.setAttribute('open','');d.classList.add('mba756-fallback');}}
  if(state!=='pending')d.querySelector('[data-mba756-ok]')?.focus();
