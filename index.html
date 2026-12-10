@@ -12437,7 +12437,9 @@ document.addEventListener('submit',e=>{
  const labels=[live.name,...Object.values(index.matches||{}).flatMap(x=>[x.sideA,x.sideB,x.category])];
  if(labels.some(s=>/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?:\d[ .()+-]*){10,}/.test(String(s))))throw Error('Possible contact information in public labels. Review before publishing.');
  const roles=(await get(ref(db,'v3/access'))).val()||{};if(!isSuper()||authUser?.uid!==owner||writePending||readError)throw Error('Account state changed.');
- await update(ref(db),{['v3/publicTournaments/'+tid]:{name:live.name,date:live.date||'',visible:true},['v3/guestLiveIndex/'+tid]:index});
+ await set(ref(db,'v3/publicTournaments/'+tid),{name:live.name,date:live.date||'',visible:true});
+ // The existing guest index rule checks the already-published catalog.
+ await set(ref(db,'v3/guestLiveIndex/'+tid),index);
  let n=0,failed=0;
  for(const [id,u] of Object.entries(roles))if(mba832Staff(u)&&!mba813Protected(id,u)){
   if(!isSuper()||authUser?.uid!==owner)throw Error('Account changed. Publication may be partial.');
