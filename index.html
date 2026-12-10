@@ -12419,7 +12419,7 @@ function mba833Projection(t,features,notices,visibility){
  matches[m.id]=row;const score=t.results?.[m.id],winner=scoreWinner(score,effectiveRules(t,c,m));
  if(winner){results[m.id]={...row,winner,...(score.mode==='winner'?{}:{a:Number(score.a),b:Number(score.b)})};}else upcoming[m.id]=row;
  }
- const out={};if(features.live)out.live=matches;if(features.fixtures)out.fixtures=upcoming;if(features.results)out.results=results;
+ const out={};if(features.live){out.live=matches;out.liveIds=Object.fromEntries(Object.keys(matches).map(id=>[id,true]));}if(features.fixtures)out.fixtures=upcoming;if(features.results)out.results=results;
  if(features.overall)out.overall=mba833Rows(mbaTeamOverallData(t));
  if(features.categories){out.categories={};for(const c of mba762LeagueCategories(t)){const groups=c.groups?.length?[{id:null,name:'General'},...c.groups]:[{id:undefined,name:''}];groups.forEach((g,i)=>{const rows=standings(t,c.id,g.id);if(rows.length)out.categories[c.id+'_'+i]={name:mba833Text(c.name+(g.name?' · '+g.name:''),120),rows:mba833Rows(rows)};});}}
  if(features.notices){out.notices={};for(const [id,n] of Object.entries(notices||{})){if(!n||visibility?.[id]?.hidden===true||Number(n.expiresAt)<=Date.now()||!(n.audience==='all'||(n.audience==='tournament'&&n.tournamentId===t.id)))continue;out.notices[id]={title:mba833Text(n.title,80),body:mba833Text(n.body,300),createdAt:Number(n.createdAt)||0,expiresAt:Number(n.expiresAt)};}}
