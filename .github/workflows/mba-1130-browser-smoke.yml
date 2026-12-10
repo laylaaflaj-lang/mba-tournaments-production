@@ -1,7 +1,7 @@
-name: MBA 11.30 isolated browser smoke
+name: MBA isolated browser smoke
 on:
   push:
-    branches: [release-11-30-compact]
+    branches: [release-11-30-compact, release-11-31-guest-fix]
 permissions:
   contents: read
 jobs:
