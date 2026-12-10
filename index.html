@@ -1696,7 +1696,7 @@ body.mba810-simple .mba810-options [data-mba810-action=uid],body.mba810-simple .
 #mba763-hold-screen.mba814-neutral .mba813-restricted{max-width:none;color:#17253d;background:white}
 #mba763-hold-screen.mba814-neutral #mba763-hold-logout{font-size:12px;padding:6px 9px;color:#991d2c;border:1px solid #e2b9bf;border-radius:5px;background:#fff;min-height:32px}
 }
-</style></head>
+</style><style id="mba815-release-install">@media screen{body:not(.mba763-hold):not(.mba809-loading)>#pwa-install.mba-install-float:not([hidden]){display:block!important;position:static!important;width:max-content;max-width:calc(100% - 24px);margin:14px auto 24px!important}body.mba763-hold>#pwa-install,body>#pwa-install[hidden]{display:none!important}}</style></head>
 <body class="mba809-loading"><div id="mba809-loader" role="status" aria-live="polite"><img src="./mba-official-logo.svg" alt="MBA"><b>MBA Tournaments</b><span id="mba809-loading-text">Checking account and permissions…</span><button id="mba809-reload" type="button" hidden>Retry / Reload</button></div><div id="mba809-toast" role="status" hidden></div><header><div class="container header-top"><div class="brand-head"><img class="brand-mark mba809-brand-logo" src="./mba-official-logo.svg" alt="MBA logo"><h1>MBA Tournaments</h1><p>Badminton Tournament Manager</p><span class="mba-maker-credit">App created by <strong>Usthad</strong></span></div></div>
 <div class="container mba-header-controls noprint" aria-label="Display preferences and time"><label class="mba-ui-control"><span>🎨 Color Theme</span><select id="mba-theme-select" aria-label="Color Theme"><option value="classic">Classic Blue</option><option value="light">Light</option><option value="dark">Dark</option><option value="navy">Navy &amp; Gold</option></select></label><label class="mba-ui-control"><span>🌐 Language</span><select id="mba-lang-select" aria-label="Language"><option value="en">English</option><option value="ml">മലയാളം</option></select></label><div class="mba-clock" role="timer" aria-label="Current time"><span class="mba-clock-label">🕒 Time</span><strong id="mba-clock-time">--:--:--</strong></div><button id="mba-global-share-link" class="btn mba-global-share-link noprint" type="button" title="Copy live Production app link">↗ Share App Link</button></div></header>
 <main class="container">
@@ -12252,7 +12252,7 @@ mba812Paint=function(){mba813OldPaint();if(!isSuper()||page!=='access')return;
 };
 function mba813Restricted(){
  const user=authUser,host=document.getElementById('mba763-hold-screen');
- if(!user||!host||!mba763Denied()||!mba813CanRequest(accessRecord,mba763Control,mba763ControlReady)){mba813RestrictedOpen=false;return}
+ if(!user||!host||!mba763Denied()||!mba813CanRequest(accessRecord,mba763Control,mba763ControlReady)){host?.querySelector('.mba813-restricted')?.remove();mba813RestrictedOpen=false;return}
  if(mba813RestrictedUid!==user.uid){mba813RestrictedUid=user.uid;mba813RestrictedDraft=String(user.displayName||accessRecord?.umpireName||user.email?.split('@')[0]||'').slice(0,80);mba813RestrictedOpen=false}
  const prior=host.querySelector('.mba813-restricted');if(prior){if(prior.dataset.mba813State===(ownRequestLoaded?(mba813Pending(ownEditingRequest)?'pending':'ready'):'checking'))return;prior.remove()}
  const pending=mba813Pending(ownEditingRequest);
@@ -12319,9 +12319,9 @@ function mba814PlaceNotices(){
  const live=document.getElementById('mba763-live-notices'),liveRoot=document.getElementById('mba-v75-live-root');
  const eligible=!!authUser&&!mba763Denied()&&mba766PermissionsReady();
  if(host&&main&&view){
-  const show=eligible&&!mbaV75LiveRequested()&&!host.hidden&&!!host.querySelector('.mba-announcement');
+  const show=eligible&&!mbaV75LiveRequested()&&(isSuper()||(accessRecord?.permissions?.liveNoticesRead!==false&&mba793Feature('notices')))&&!host.hidden&&!!host.querySelector('.mba-announcement');
   host.classList.toggle('mba814-published',show);
-  if(show){const head=document.querySelector('body > header');if(head&&head.parentNode===document.body)head.after(host);else main.prepend(host)}
+  if(show){if(main.firstElementChild!==host)main.prepend(host)}
   else if(host.parentNode!==main&&view.parentNode===main)view.after(host);
  }
  if(live&&liveRoot&&!liveRoot.hidden){
