@@ -1,0 +1,191 @@
+{
+  "guestV1130": {
+    ".write": "(auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && ((root.child('admins').child(auth.uid).child('active').val() === true && root.child('admins').child(auth.uid).child('role').val() === 'super') || (root.child('v3').child('access').child(auth.uid).child('active').val() === true && root.child('v3').child('access').child(auth.uid).child('role').val() === 'super')))",
+    "catalog": {
+      ".read": "((auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && ((root.child('admins').child(auth.uid).child('active').val() === true && root.child('admins').child(auth.uid).child('role').val() === 'super') || (root.child('v3').child('access').child(auth.uid).child('active').val() === true && root.child('v3').child('access').child(auth.uid).child('role').val() === 'super'))) || (auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('v3').child('appControl').child('mode').val() !== 'super'))",
+      "$tid": {
+        ".validate": "newData.hasChildren(['name','date','features'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "date": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "features": {
+          ".validate": "newData.hasChildren(['live','fixtures','results','overall','categories','notices'])",
+          "live": {
+            ".validate": "newData.isBoolean()"
+          },
+          "fixtures": {
+            ".validate": "newData.isBoolean()"
+          },
+          "results": {
+            ".validate": "newData.isBoolean()"
+          },
+          "overall": {
+            ".validate": "newData.isBoolean()"
+          },
+          "categories": {
+            ".validate": "newData.isBoolean()"
+          },
+          "notices": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "content": {
+      "$tid": {
+        "fixtures": {
+          ".read": "((auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && ((root.child('admins').child(auth.uid).child('active').val() === true && root.child('admins').child(auth.uid).child('role').val() === 'super') || (root.child('v3').child('access').child(auth.uid).child('active').val() === true && root.child('v3').child('access').child(auth.uid).child('role').val() === 'super'))) || ((auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('v3').child('appControl').child('mode').val() !== 'super') && root.child('v3').child('guestV1130').child('catalog').child($tid).child('features').child('fixtures').val() === true))",
+          "$id": {
+            ".validate": "newData.hasChildren(['category','sideA','sideB','court','slot'])",
+            "category": {
+              ".validate": "newData.isString() && newData.val().length <= 120"
+            },
+            "sideA": {
+              ".validate": "newData.isString() && newData.val().length <= 240"
+            },
+            "sideB": {
+              ".validate": "newData.isString() && newData.val().length <= 240"
+            },
+            "court": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "slot": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "results": {
+          ".read": "((auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && ((root.child('admins').child(auth.uid).child('active').val() === true && root.child('admins').child(auth.uid).child('role').val() === 'super') || (root.child('v3').child('access').child(auth.uid).child('active').val() === true && root.child('v3').child('access').child(auth.uid).child('role').val() === 'super'))) || ((auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('v3').child('appControl').child('mode').val() !== 'super') && root.child('v3').child('guestV1130').child('catalog').child($tid).child('features').child('results').val() === true))",
+          "$id": {
+            ".validate": "newData.hasChildren(['category','sideA','sideB','court','slot','winner'])",
+            "category": {
+              ".validate": "newData.isString() && newData.val().length <= 120"
+            },
+            "sideA": {
+              ".validate": "newData.isString() && newData.val().length <= 240"
+            },
+            "sideB": {
+              ".validate": "newData.isString() && newData.val().length <= 240"
+            },
+            "court": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "slot": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "winner": {
+              ".validate": "newData.val() === 'a' || newData.val() === 'b'"
+            },
+            "a": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "b": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "overall": {
+          ".read": "((auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && ((root.child('admins').child(auth.uid).child('active').val() === true && root.child('admins').child(auth.uid).child('role').val() === 'super') || (root.child('v3').child('access').child(auth.uid).child('active').val() === true && root.child('v3').child('access').child(auth.uid).child('role').val() === 'super'))) || ((auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('v3').child('appControl').child('mode').val() !== 'super') && root.child('v3').child('guestV1130').child('catalog').child($tid).child('features').child('overall').val() === true))",
+          "$id": {
+            ".validate": "newData.hasChildren(['name','played','won','lost','points'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 240"
+            },
+            "played": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "won": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "lost": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "points": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "categories": {
+          ".read": "((auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && ((root.child('admins').child(auth.uid).child('active').val() === true && root.child('admins').child(auth.uid).child('role').val() === 'super') || (root.child('v3').child('access').child(auth.uid).child('active').val() === true && root.child('v3').child('access').child(auth.uid).child('role').val() === 'super'))) || ((auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('v3').child('appControl').child('mode').val() !== 'super') && root.child('v3').child('guestV1130').child('catalog').child($tid).child('features').child('categories').val() === true))",
+          "$category": {
+            ".validate": "newData.hasChildren(['name','rows'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 120"
+            },
+            "rows": {
+              "$id": {
+                ".validate": "newData.hasChildren(['name','played','won','lost','points'])",
+                "name": {
+                  ".validate": "newData.isString() && newData.val().length <= 240"
+                },
+                "played": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0"
+                },
+                "won": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0"
+                },
+                "lost": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0"
+                },
+                "points": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "notices": {
+          ".read": "((auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && ((root.child('admins').child(auth.uid).child('active').val() === true && root.child('admins').child(auth.uid).child('role').val() === 'super') || (root.child('v3').child('access').child(auth.uid).child('active').val() === true && root.child('v3').child('access').child(auth.uid).child('role').val() === 'super'))) || ((auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('v3').child('appControl').child('mode').val() !== 'super') && root.child('v3').child('guestV1130').child('catalog').child($tid).child('features').child('notices').val() === true))",
+          "$id": {
+            ".validate": "newData.hasChildren(['title','body','expiresAt','createdAt'])",
+            "title": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "body": {
+              ".validate": "newData.isString() && newData.val().length <= 300"
+            },
+            "expiresAt": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "$other": {
+      ".validate": false
+    }
+  }
+}
