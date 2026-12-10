@@ -11234,7 +11234,7 @@ function mba793ViewerPanel(){
 function mba793AccessShell(){
  if(!isSuper())return '';
  const uid=authUser?.uid||'';if(uid!==mba793AccessOwner){mba793AccessOwner=uid;mba793AccessTab='users';}
- const nav='<section class="card noprint"><h2>User Roles &amp; Permissions</h2><div class="mba793-tabs">'+[['users','Users'],['viewer','Viewer'],['requests','Requests'],['activity','User Activity'],['vieweractivity','Viewer Activity'],['guestactivity','Guest Activity'],['guestpermissions','Guest Permissions'],['quickvisibility','Quick Visibility'],['app','App Control']].map(([k,l])=>'<button type="button" class="btn '+(mba793AccessTab===k?'selected':'')+'" data-mba793-tab="'+k+'">'+l+'</button>').join('')+'</div></section>';
+ const nav='<section class="card noprint"><h2>User Roles &amp; Permissions</h2><div class="mba793-tabs">'+[['users','Users'],['viewer','Viewer'],['requests','Requests'],['activity','User Activity'],['vieweractivity','Viewer Activity'],['app','App Control'],['guestpermissions','Guest Permissions'],['guestactivity','Guest Activity'],['quickvisibility','Quick Visibility']].map(([k,l])=>'<button type="button" class="btn '+(mba793AccessTab===k?'selected':'')+'" data-mba793-tab="'+k+'">'+l+'</button>').join('')+'</div></section>';
  if(mba793AccessTab==='viewer')return nav+mba793ViewerPanel();
  if(mba793AccessTab==='vieweractivity')return nav+mba813ViewerPanel();
  if(mba793AccessTab==='guestactivity')return nav+'<section class="card noprint mba830-guest"><h2>Guest Activity</h2><div id="mba816-guest-body">'+mba816Html()+'</div></section>';
@@ -12418,16 +12418,18 @@ render=function(){mba830PreviousRender();document.body.classList.toggle('mba830-
 
 
 /* Additive, tournament-centric visibility. Existing per-user editors remain authoritative. */
+const mba832IndependentVisibilityReady=false; // Release gate: independent server-side guest/staff visibility not yet verified.
 let mba832Busy=false;
 function mba832Staff(u){return u?.active===true&&['admin','umpire','scorer'].includes(u.role)&&(!u.mbaStatus||u.mbaStatus==='active');}
 function mba832Scope(cur){return cur?.view===true&&typeof cur.edit==='boolean'?undefined:{...(cur||{}),view:true,edit:cur?.edit===true};}
 function mba832VisibilityPanel(){
  if(!isSuper()||!accessListReady||!accessScopesReady||!remoteReady)return '<section class="card"><h2>Quick Visibility</h2><p class="helper">Loading tournament permissions…</p></section>';
- return '<section class="card mba830-guest"><h2>Quick Visibility</h2><form id="mba832-visibility"><label class="field">Tournament<select name="tid" required>'+store.tournaments.map(t=>'<option value="'+esc(t.id)+'" '+(t.id===active()?.id?'selected':'')+'>'+esc(mba792TournamentLabel(t))+'</option>').join('')+'</select></label><div class="mba830-choices"><label>✓ Guest</label><label>✓ Viewer</label><label>✓ Admin</label><label>✓ Umpire / Scorer</label></div><p class="helper">Publish the selected tournament for public viewing and add view access to existing active Admin and Umpire accounts. Existing edit rights and individual settings remain unchanged. Viewer feature switches still apply.</p><button type="submit" class="btn primary">Show to Everyone</button><p class="helper" role="status" id="mba832-status"></p></form></section>';
+ return '<section class="card mba830-guest"><h2>Quick Visibility</h2><form id="mba832-visibility"><label class="field">Tournament<select name="tid" required>'+store.tournaments.map(t=>'<option value="'+esc(t.id)+'" '+(t.id===active()?.id?'selected':'')+'>'+esc(mba792TournamentLabel(t))+'</option>').join('')+'</select></label><div class="mba830-choices"><label>✓ Guest</label><label>✓ Viewer</label><label>✓ Admin</label><label>✓ Umpire / Scorer</label></div><p class="helper">Publish the selected tournament for public viewing and add view access to existing active Admin and Umpire accounts. Existing edit rights and individual settings remain unchanged. Viewer feature switches still apply.</p><button type="submit" class="btn primary" disabled>Show to Everyone</button><p class="notice">Independent visibility security review pending. Existing permission settings are unchanged.</p><p class="helper" role="status" id="mba832-status"></p></form></section>';
 }
 document.addEventListener('submit',e=>{
  const f=e.target.closest('#mba832-visibility');if(!f)return;
  e.preventDefault();e.stopImmediatePropagation();
+ if(!mba832IndependentVisibilityReady)return alert('Independent visibility security review pending. No permissions changed.');
  const b=f.querySelector('[type="submit"]'),tid=String(new FormData(f).get('tid')||'');
  if(mba832Busy||!isSuper()||!remoteReady||readError||writePending||!accessListReady||!accessScopesReady)return;
  const t=store.tournaments.find(x=>x.id===tid);if(!t)return;
