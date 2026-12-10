@@ -1701,7 +1701,7 @@ body.mba810-simple .mba810-options [data-mba810-action=uid],body.mba810-simple .
 <div class="container mba-header-controls noprint" aria-label="Display preferences and time"><label class="mba-ui-control"><span>🎨 Color Theme</span><select id="mba-theme-select" aria-label="Color Theme"><option value="classic">Classic Blue</option><option value="light">Light</option><option value="dark">Dark</option><option value="navy">Navy &amp; Gold</option></select></label><label class="mba-ui-control"><span>🌐 Language</span><select id="mba-lang-select" aria-label="Language"><option value="en">English</option><option value="ml">മലയാളം</option></select></label><div class="mba-clock" role="timer" aria-label="Current time"><span class="mba-clock-label">🕒 Time</span><strong id="mba-clock-time">--:--:--</strong></div><button id="mba-global-share-link" class="btn mba-global-share-link noprint" type="button" title="Copy live Production app link">↗ Share App Link</button></div></header>
 <main class="container">
 <section class="card noprint" id="v2-auth-panel" style="margin:0 0 14px"><h2>🔐 MBA Tournaments Account</h2><div id="auth-status" class="helper">Checking login…</div>
- <div id="auth-login" hidden><button id="google-login" class="btn primary">Continue with Google</button><button class="btn" id="toggle-email">Email / Password</button><a class="btn primary" href="./?live=1">🏸 Live Scores · No Login</a>
+ <div id="auth-login" hidden><button id="google-login" class="btn primary">Continue with Google</button><button class="btn" id="toggle-email">Email / Password</button><a class="btn primary" href="./guest.html">🏸 Live Scores · No Login</a>
  <form id="email-form" hidden class="sub-form"><label class="field">Email<input id="email" type="email" autocomplete="email" required></label><label class="field">Password<input id="password" type="password" autocomplete="current-password" required minlength="6"></label><div class="actions"><button class="btn primary" type="submit">Sign In</button><button id="signup" class="btn" type="button">Create Viewer Account</button><button id="reset-password" class="btn" type="button">Reset Password</button></div></form></div>
  <div id="auth-account" hidden><button class="btn" id="copy-uid">Copy my User UID</button><button class="btn danger-outline" id="logout">Logout</button>
 </div>
@@ -2821,7 +2821,7 @@ async function op(fn){
 }
 function wireAuth(){
  let guestAttempted=false;
- onAuthStateChanged(auth,u=>{mba809AuthResolved=true;document.body.classList.add('mba809-loading');clearAccess();beginSession(u);if(u)guestAttempted=true;if(!u&&mba796PublicLink&&!guestAttempted){guestAttempted=true;signInAnonymously(auth).catch(e=>{document.getElementById('auth-message').textContent='Guest access is not enabled in Production Firebase ('+errText(e)+'). Sign in to open Live View.';});}});
+ onAuthStateChanged(auth,u=>{if(u?.isAnonymous||(!u&&mba796PublicLink)){location.replace('./guest.html');return;}mba809AuthResolved=true;document.body.classList.add('mba809-loading');clearAccess();beginSession(u);if(u)guestAttempted=true;});
  const msg=document.getElementById('auth-message');
  document.getElementById('google-login').onclick=async()=>{try{msg.textContent='Opening Google login…';await signInWithPopup(auth,new GoogleAuthProvider());msg.textContent=''}catch(e){msg.textContent=errText(e)}};
  document.getElementById('toggle-email').onclick=()=>{const f=document.getElementById('email-form');f.hidden=!f.hidden};
@@ -12384,6 +12384,13 @@ document.addEventListener('visibilitychange',()=>{void mba816Pulse();mba816Paint
 window.addEventListener('pagehide',()=>{if(mba816Uid&&mba816Sid&&mba816Conn)void set(ref(db,mba816Path+'/'+mba816Uid+'/sessions/'+mba816Sid),null).catch(()=>{});});
 setInterval(()=>{void mba816Pulse();mba816Paint();},30000);
 document.getElementById('mba816-update-now')?.addEventListener('click',()=>{if(writePending||mba776Busy||mbaUmpire||unsavedFormChanges||mba755AccessSaving||mba813Saving||document.querySelector('[data-mba809-dirty="yes"]')){alert('Finish the current score, save or edit before updating.');return;}if(confirm('Reload MBA Tournaments to the latest version?'))location.reload();});
+
+
+/* Explicit public schedule publication. Does not copy score records or private metadata. */
+function mba817GuestIndex(t){const matches={};for(const m of t.fixtures||[]){if(!m.a||!m.b)continue;const c=t.categories.find(x=>x.id===m.categoryId);if(!c)continue;const label=id=>entryLabel(t,c,id).slice(0,240);matches[m.id]={category:String(c.name||'Match').slice(0,120),sideA:label(m.a),sideB:label(m.b),court:Number(m.court)||0,slot:Number(m.slot)||0};}return {version:1,...(Object.keys(matches).length?{matches}:{})};}
+const mba817OldViewerPanel=mba793ViewerPanel;
+mba793ViewerPanel=function(){return mba817OldViewerPanel()+'<section class="card"><h3>Guest Live Score · Published Schedule</h3><p class="helper">Only published tournaments and their score labels are available to guests. Refresh publication after any fixture or player-name changes. Scores themselves update live without republishing.</p><button type="button" class="btn primary" id="mba817-publish">Refresh Guest Schedule</button><a class="btn" href="./guest.html" target="_blank" rel="noopener">Guest Live Score</a></section>';};
+document.addEventListener('click',async e=>{if(!e.target.closest('#mba817-publish'))return;if(!isSuper()||!remoteReady||readError||writePending||mba776Busy||mbaUmpire)return alert('Finish current changes before publishing.');if(!confirm('Refresh the public guest schedule for all currently visible tournaments?'))return;const b=e.target.closest('#mba817-publish');b.disabled=true;try{const updates={};for(const t of store.tournaments){if(publicTournaments[t.id]?.visible===true)updates['v3/guestLiveIndex/'+t.id]=mba817GuestIndex(t);}if(!Object.keys(updates).length)return alert('No public tournaments selected.');await update(ref(db),updates);alert('Guest schedule refreshed. Live scores update automatically.');}catch(err){alert('Guest schedule: '+errText(err));}finally{if(b.isConnected)b.disabled=false;}},true);
 
 mbaV7InstallNavigation();
 mbaV71AddNavigationShortcuts();
