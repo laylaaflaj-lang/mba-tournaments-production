@@ -183,7 +183,6 @@
           ".validate": false
         },
         "live": {
-          ".read": "((auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && ((root.child('admins').child(auth.uid).child('active').val() === true && root.child('admins').child(auth.uid).child('role').val() === 'super') || (root.child('v3').child('access').child(auth.uid).child('active').val() === true && root.child('v3').child('access').child(auth.uid).child('role').val() === 'super'))) || ((auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('v3').child('appControl').child('mode').val() !== 'super') && root.child('v3').child('guestV1130').child('catalog').child($tid).child('features').child('live').val() === true))",
           "$id": {
             ".validate": "newData.hasChildren(['category','sideA','sideB','court','slot'])",
             "category": {
@@ -203,7 +202,14 @@
             },
             "$other": {
               ".validate": false
-            }
+            },
+            ".read": "((auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && ((root.child('admins').child(auth.uid).child('active').val() === true && root.child('admins').child(auth.uid).child('role').val() === 'super') || (root.child('v3').child('access').child(auth.uid).child('active').val() === true && root.child('v3').child('access').child(auth.uid).child('role').val() === 'super'))) || ((auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('v3').child('appControl').child('mode').val() !== 'super' && root.child('v3').child('guestV1130').child('catalog').child($tid).child('features').child('live').val() === true) && root.child('v3').child('tournaments').child($tid).child('results').child($id).child('mode').val() === 'live'))"
+          }
+        },
+        "liveIds": {
+          ".read": "((auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && ((root.child('admins').child(auth.uid).child('active').val() === true && root.child('admins').child(auth.uid).child('role').val() === 'super') || (root.child('v3').child('access').child(auth.uid).child('active').val() === true && root.child('v3').child('access').child(auth.uid).child('role').val() === 'super'))) || (auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('v3').child('appControl').child('mode').val() !== 'super' && root.child('v3').child('guestV1130').child('catalog').child($tid).child('features').child('live').val() === true))",
+          "$id": {
+            ".validate": "newData.val() === true"
           }
         }
       }
