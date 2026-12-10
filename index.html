@@ -12424,7 +12424,7 @@ function mba833Projection(t,features,notices,visibility){
  const out={};if(features.live){out.live=matches;out.liveIds=Object.fromEntries(Object.keys(matches).map(id=>[id,true]));}if(features.fixtures)out.fixtures=upcoming;if(features.results)out.results=results;
  if(features.overall)out.overall=mba833Rows(mbaTeamOverallData(t));
  if(features.categories){out.categories={};for(const c of mba762LeagueCategories(t)){const groups=c.groups?.length?[{id:null,name:'General'},...c.groups]:[{id:undefined,name:''}];groups.forEach((g,i)=>{const rows=standings(t,c.id,g.id);if(rows.length)out.categories[c.id+'_'+i]={name:mba833Text(c.name+(g.name?' · '+g.name:''),120),rows:mba833Rows(rows)};});}}
- if(features.notices){out.notices={};for(const [id,n] of Object.entries(notices||{})){if(!n||visibility?.[id]?.hidden===true||Number(n.expiresAt)<=Date.now()||!(n.audience==='all'||(n.audience==='tournament'&&n.tournamentId===t.id)))continue;out.notices[id]={title:mba833Text(n.title,80),body:mba833Text(n.body,300),createdAt:Number(n.createdAt)||0,expiresAt:Number(n.expiresAt)};}}
+ if(features.notices){out.notices={};out.noticeIds={};for(const [id,n] of Object.entries(notices||{})){if(!n||visibility?.[id]?.hidden===true||Number(n.expiresAt)<=Date.now()||!(n.audience==='all'||(n.audience==='tournament'&&n.tournamentId===t.id)))continue;out.notices[id]={title:mba833Text(n.title,80),body:mba833Text(n.body,300),createdAt:Number(n.createdAt)||0,expiresAt:Number(n.expiresAt)};out.noticeIds[id]=true;}}
  return out;
 }
 function mba833Load(){if(!mba833Ready||!isSuper()||mba833Loading||mba833Loaded)return;const owner=authUser.uid;mba833Loading=true;get(ref(db,'v3/guestV1130/catalog')).then(s=>{if(authUser?.uid===owner){mba833Catalog=s.val()||{};mba833Loaded=true;}}).catch(e=>{if(authUser?.uid===owner)mba833Error=errText(e);}).finally(()=>{mba833Loading=false;if(authUser?.uid===owner&&isSuper()&&page==='access'&&['guestpermissions','quickvisibility'].includes(mba793AccessTab))render();});}
@@ -12459,6 +12459,16 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#mba817-publis
 // Preserve the existing public tournament and live toggle semantics until expanded rules are deployed.
 const mba830PreviousRender=render;
 render=function(){mba830PreviousRender();document.body.classList.toggle('mba830-login',mba809AuthResolved&&!authUser);};
+
+/* Refresh only public projections from fresh authoritative snapshots while a Super Admin is connected. */
+let mba835Busy=false,mba835Last='',mba835LastOwner='';
+function mba835Canon(x){if(x&&typeof x==='object'){return Object.fromEntries(Object.keys(x).sort().filter(k=>x[k]!=null&&!(typeof x[k]==='object'&&Object.keys(x[k]).length===0)).map(k=>[k,mba835Canon(x[k])]));}return x;}
+function mba835Same(a,b){return JSON.stringify(mba835Canon(a||{}))===JSON.stringify(mba835Canon(b||{}));}
+async function mba835Refresh(){if(mba835Busy||!isSuper()||!authUser||!remoteReady||writePending||readError||mba833Loading||mba834Busy)return;const owner=authUser.uid;mba835Busy=true;try{const catalog=(await get(ref(db,'v3/guestV1130/catalog'))).val()||{};if(authUser?.uid!==owner||!isSuper()||writePending||readError)return;
+const patch={};for(const [tid,cfg] of Object.entries(catalog)){const t=store.tournaments.find(x=>x.id===tid);if(!t||!cfg.features)continue;try{patch[tid]=mba833Projection(t,cfg.features,mbaAnnouncementItems,mbaVisibilityMap);}catch(err){console.warn('Guest publication requires review',tid,err.message);}}
+const sig=JSON.stringify(mba835Canon({catalog,patch}));if(mba835LastOwner===owner&&mba835Last===sig)return;
+await runTransaction(ref(db,'v3/guestV1130'),current=>{if(authUser?.uid!==owner||!isSuper()||writePending||readError||!current||!mba835Same(current.catalog,catalog))return;let changed=false;const content={...(current.content||{})};for(const [tid,value] of Object.entries(patch)){if(mba835Same(content[tid],value))continue;content[tid]=value;changed=true;}if(!changed)return;return {...current,content};},{applyLocally:false});if(authUser?.uid===owner){mba835Last=sig;mba835LastOwner=owner;}}catch(e){console.warn('Guest projection refresh unavailable',e.code||e.message);}finally{mba835Busy=false;}}
+setInterval(()=>{void mba835Refresh();},10000);
 
 
 /* Additive, tournament-centric visibility. Existing per-user editors remain authoritative. */
