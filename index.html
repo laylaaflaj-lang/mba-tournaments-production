@@ -2558,9 +2558,10 @@ let stopListeners=[],finListeners=[],financeFor='',finance={config:null,payments
 const isSuper=()=>legacySuper||!!(accessRecord?.active&&accessRecord?.role==='super');
 /* Read permission and editing permission are independent per tournament.
    A global role never grants access to unassigned private tournaments. */
+let mba834Quick={},mba834QuickOff=null,mba834QuickKey='';
 let publicTournaments={},userTournamentScopes={},superTournamentListener=null,personalTournamentListeners=new Map(),stopCatalog=[],lastTournamentSource='';
 let unsavedFormChanges=false;
-const viewScope=id=>isSuper()||mba792VisibleIds([id],accessRecord,userTournamentScopes,publicTournaments).includes(id);
+const viewScope=id=>isSuper()||mba792VisibleIds([id],accessRecord,userTournamentScopes,publicTournaments,mba834Quick).includes(id);
 const editScope=id=>isSuper()||(!mba763Denied()&&accessRecord?.active===true&&accessRecord?.role!=='viewer'&&userTournamentScopes[id]?.edit===true);
 const can=key=>!!(authUser&&remoteReady&&!readError&&!mba763Denied()&&(isSuper()||(accessRecord?.active===true&&accessRecord.role!=='viewer'&&accessRecord.permissions?.[key]===true&&(key.endsWith('Read')?viewScope(active()?.id):editScope(active()?.id))&&key!=='usersWrite'&&key!=='tournamentWrite'&&(!['paymentsRead','paymentsWrite','financeRead','financeWrite','feesWrite','financeDashboardRead'].includes(key)||accessRecord.role!=='viewer'))));
 const canSeePayments=()=>isSuper()||can('paymentsRead')||can('financeDashboardRead');
@@ -2606,7 +2607,7 @@ function mba769Landing(pages,role){
 }
 let mba769LandingSet=false,mba769LandingPage='tournaments',mba769WorkspaceSelected=null;
 function cloudToStore(raw){
- const data=dataObj(raw),ids=isSuper()?Object.keys(data):mba792VisibleIds(Object.keys(data),accessRecord,userTournamentScopes,publicTournaments);
+ const data=dataObj(raw),ids=isSuper()?Object.keys(data):mba792VisibleIds(Object.keys(data),accessRecord,userTournamentScopes,publicTournaments,mba834Quick);
  const list=ids.map(id=>dbToTournament(data[id],id));
  let saved=null;try{saved=localStorage.getItem('mba-v3-selected-'+authUser.uid)}catch{}
  const def=localStorage.getItem('mba-default-tournament-'+authUser.uid);const assigned=list.filter(x=>userTournamentScopes[x.id]?.edit===true);
@@ -2650,6 +2651,7 @@ function clearTournamentListeners(){
    approved/public IDs, because Firebase rules deny reading the entire collection. */
 function syncTournamentListeners(){
  if(!authUser||!mba766PermissionsReady())return;
+ mba834SyncQuick();
  const gen=authGeneration;
  if(isSuper()){
   if(lastTournamentSource!=='super'){
@@ -2708,7 +2710,7 @@ function beginSession(user){
  if(ownRequestUnsubscribe){ownRequestUnsubscribe();ownRequestUnsubscribe=null}
  ownEditingRequest=null;ownRequestLoaded=false;
  clearListeners(stopListeners);clearListeners(stopCatalog);clearTournamentListeners();clearListeners(finListeners);
- financeFor='';lastTournamentSource='';publicTournaments={};userTournamentScopes={};unsavedFormChanges=false;
+ financeFor='';lastTournamentSource='';publicTournaments={};userTournamentScopes={};unsavedFormChanges=false;mba834QuickOff?.();mba834QuickOff=null;mba834QuickKey='';mba834Quick={};
  authUser=user;legacySuper=false;accessRecord=null;accessList={};accessRequests={};readError='';remoteReady=false;mba766LegacyReady=false;mba766RoleReady=false;mba766ScopesReady=false;mba766ManualSelection=false;mba769LandingSet=false;mba769LandingPage='tournaments';mba769WorkspaceSelected=null;
  rawTournamentData={};store={tournaments:[],selected:null,playerLibrary:[]};page='tournaments';editor=null;profile=null;notice='';
  authState();render();if(!user){mbaStartNoticeWatch(null,gen);mbaV34InitVisibility(null,gen);if(mbaGalleryOff){try{mbaGalleryOff()}catch{}mbaGalleryOff=null}mbaGalleryTournament='';mbaGalleryItems={};mbaUmpire=null;mbaRenderUmpire();return;}
@@ -10912,14 +10914,14 @@ function mba792Decorate(t){
   });
  }
 }
-function mba792VisibleIds(ids,record,scopes,publics){
- if(record?.mbaStatus==='revoked')return [];
+function mba792VisibleIds(ids,record,scopes,publics,quick={}){
+ if(['revoked','dismissed'].includes(record?.mbaStatus))return [];
  if(record?.scopeOnly===true||record?.mbaStatus==='held')return ids.filter(id=>scopes[id]?.view===true||scopes[id]?.edit===true);
- return ids.filter(id=>publics[id]||scopes[id]?.view===true||scopes[id]?.edit===true);
+ return ids.filter(id=>publics[id]||quick[id]===true||scopes[id]?.view===true||scopes[id]?.edit===true);
 }
 function mba792AllowedIds(){
  if(isSuper())return Object.keys(rawTournamentData);
- return mba792VisibleIds([...new Set([...Object.keys(publicTournaments),...Object.keys(userTournamentScopes)])],accessRecord,userTournamentScopes,publicTournaments);
+ return mba792VisibleIds([...new Set([...Object.keys(publicTournaments),...Object.keys(userTournamentScopes),...Object.keys(mba834Quick)])],accessRecord,userTournamentScopes,publicTournaments,mba834Quick);
 }
 function mba792SupportAllowed(){
  return !!authUser&&!mba763Denied()&&(isSuper()||accessRecord?.permissions?.helpSupport!==false);
@@ -12407,7 +12409,7 @@ document.getElementById('mba816-update-now')?.addEventListener('click',()=>{if(w
 function mba817GuestIndex(t){const matches={};for(const m of t.fixtures||[]){if(!m.a||!m.b)continue;const c=t.categories.find(x=>x.id===m.categoryId);if(!c)continue;const label=id=>entryLabel(t,c,id).slice(0,240);matches[m.id]={category:String(c.name||'Match').slice(0,120),sideA:label(m.a),sideB:label(m.b),court:Number(m.court)||0,slot:Number(m.slot)||0};}return {version:1,...(Object.keys(matches).length?{matches}:{})};}
 const mba817OldViewerPanel=mba793ViewerPanel;
 /* Independent guest publication candidate. Backend release gate remains closed. */
-const mba833Ready=false;
+const mba833Ready=true; // Settings remain disabled until the independent catalog is readable.
 const mba833Labels={live:'Live Matches',notices:'Notices',fixtures:'Fixtures',results:'Results',overall:'Overall Team Points',categories:'Category Tables'};
 let mba833Tid='',mba833Catalog={},mba833Loading=false,mba833Loaded=false,mba833Owner='',mba833Error='';
 function mba833Text(value,max){const s=String(value??'').trim().slice(0,max);if(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?:\d[ .()+-]*){10,}/.test(s))throw Error('Possible contact details in guest publication. Review the public text.');return s;}
@@ -12425,7 +12427,7 @@ function mba833Projection(t,features,notices,visibility){
  if(features.notices){out.notices={};for(const [id,n] of Object.entries(notices||{})){if(!n||visibility?.[id]?.hidden===true||Number(n.expiresAt)<=Date.now()||!(n.audience==='all'||(n.audience==='tournament'&&n.tournamentId===t.id)))continue;out.notices[id]={title:mba833Text(n.title,80),body:mba833Text(n.body,300),createdAt:Number(n.createdAt)||0,expiresAt:Number(n.expiresAt)};}}
  return out;
 }
-function mba833Load(){if(!mba833Ready||!isSuper()||mba833Loading||mba833Loaded)return;const owner=authUser.uid;mba833Loading=true;get(ref(db,'v3/guestV1130/catalog')).then(s=>{if(authUser?.uid===owner){mba833Catalog=s.val()||{};mba833Loaded=true;}}).catch(e=>{if(authUser?.uid===owner)mba833Error=errText(e);}).finally(()=>{mba833Loading=false;if(authUser?.uid===owner&&isSuper()&&page==='access'&&mba793AccessTab==='guestpermissions')render();});}
+function mba833Load(){if(!mba833Ready||!isSuper()||mba833Loading||mba833Loaded)return;const owner=authUser.uid;mba833Loading=true;get(ref(db,'v3/guestV1130/catalog')).then(s=>{if(authUser?.uid===owner){mba833Catalog=s.val()||{};mba833Loaded=true;}}).catch(e=>{if(authUser?.uid===owner)mba833Error=errText(e);}).finally(()=>{mba833Loading=false;if(authUser?.uid===owner&&isSuper()&&page==='access'&&['guestpermissions','quickvisibility'].includes(mba793AccessTab))render();});}
 function mba830GuestPermissions(){
  if(!isSuper())return '';
  if(mba833Owner!==authUser.uid){mba833Owner=authUser.uid;mba833Catalog={};mba833Loaded=false;mba833Error='';mba833Tid='';}
@@ -12460,40 +12462,15 @@ render=function(){mba830PreviousRender();document.body.classList.toggle('mba830-
 
 
 /* Additive, tournament-centric visibility. Existing per-user editors remain authoritative. */
-const mba832IndependentVisibilityReady=false; // Release gate: independent server-side guest/staff visibility not yet verified.
-let mba832Busy=false;
-function mba832Staff(u){return u?.active===true&&['admin','umpire','scorer'].includes(u.role)&&(!u.mbaStatus||u.mbaStatus==='active');}
-function mba832Scope(cur){return cur?.view===true&&typeof cur.edit==='boolean'?undefined:{...(cur||{}),view:true,edit:cur?.edit===true};}
-function mba832VisibilityPanel(){
- if(!isSuper()||!accessListReady||!accessScopesReady||!remoteReady)return '<section class="card"><h2>Quick Visibility</h2><p class="helper">Loading tournament permissions…</p></section>';
- return '<section class="card mba830-guest"><h2>Quick Visibility</h2><form id="mba832-visibility"><label class="field">Tournament<select name="tid" required>'+store.tournaments.map(t=>'<option value="'+esc(t.id)+'" '+(t.id===active()?.id?'selected':'')+'>'+esc(mba792TournamentLabel(t))+'</option>').join('')+'</select></label><div class="mba830-choices"><label>✓ Guest</label><label>✓ Viewer</label><label>✓ Admin</label><label>✓ Umpire / Scorer</label></div><p class="helper">Publish the selected tournament for public viewing and add view access to existing active Admin and Umpire accounts. Existing edit rights and individual settings remain unchanged. Viewer feature switches still apply.</p><button type="submit" class="btn primary" disabled>Show to Everyone</button><p class="notice">Independent visibility security review pending. Existing permission settings are unchanged.</p><p class="helper" role="status" id="mba832-status"></p></form></section>';
-}
-document.addEventListener('submit',e=>{
- const f=e.target.closest('#mba832-visibility');if(!f)return;
- e.preventDefault();e.stopImmediatePropagation();
- if(!mba832IndependentVisibilityReady)return alert('Independent visibility security review pending. No permissions changed.');
- const b=f.querySelector('[type="submit"]'),tid=String(new FormData(f).get('tid')||'');
- if(mba832Busy||!isSuper()||!remoteReady||readError||writePending||!accessListReady||!accessScopesReady)return;
- const t=store.tournaments.find(x=>x.id===tid);if(!t)return;
- if(!confirm('Make '+t.name+' public and grant VIEW access to current active Admins and Umpires? No edit rights will be granted.'))return;
- mba832Busy=true;b.disabled=true;const owner=authUser.uid;
- (async()=>{const fresh=(await get(ref(db,'v3/tournaments/'+tid))).val();if(!fresh)throw Error('Tournament unavailable.');const live=dbToTournament(fresh,tid),index=mba817GuestIndex(live);
- const labels=[live.name,...Object.values(index.matches||{}).flatMap(x=>[x.sideA,x.sideB,x.category])];
- if(labels.some(s=>/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?:\d[ .()+-]*){10,}/.test(String(s))))throw Error('Possible contact information in public labels. Review before publishing.');
- const roles=(await get(ref(db,'v3/access'))).val()||{};if(!isSuper()||authUser?.uid!==owner||writePending||readError)throw Error('Account state changed.');
- await set(ref(db,'v3/publicTournaments/'+tid),{name:live.name,date:live.date||'',visible:true});
- // The existing guest index rule checks the already-published catalog.
- await set(ref(db,'v3/guestLiveIndex/'+tid),index);
- let n=0,failed=0;
- for(const [id,u] of Object.entries(roles))if(mba832Staff(u)&&!mba813Protected(id,u)){
-  if(!isSuper()||authUser?.uid!==owner)throw Error('Account changed. Publication may be partial.');
-  try{const current=(await get(ref(db,'v3/access/'+id))).val();if(!mba832Staff(current))continue;const tx=await runTransaction(ref(db,'v3/tournamentAccess/'+id+'/'+tid),mba832Scope,{applyLocally:false});if(tx.snapshot.val()?.view===true)n++;else failed++;}catch(err){failed++;}
- }
- const [p,i]=await Promise.all([get(ref(db,'v3/publicTournaments/'+tid)),get(ref(db,'v3/guestLiveIndex/'+tid))]);
- if(p.val()?.visible!==true||i.val()?.version!==1)throw Error('Publication read-back mismatch. Review before retrying.');
- alert('Tournament published. View access confirmed for '+n+' active staff account(s). '+(failed?failed+' staff update(s) need review. ':'')+'Existing edit rights unchanged. Public feature switches still apply.');
- })().catch(err=>alert('Quick Visibility: '+errText(err))).finally(()=>{mba832Busy=false;if(b.isConnected)b.disabled=false;});
-},true);
+/* Additive role view grants. Never mutate old Viewer settings or individual scopes. */
+function mba834Role(u){if(u?.scopeOnly===true||['held','revoked','dismissed'].includes(u?.mbaStatus))return '';if(u?.active===true&&u.role==='admin')return 'admin';if(u?.active===true&&['umpire','scorer'].includes(u.role))return 'umpire';if(!u?.active||u.role==='viewer')return 'viewer';return '';}
+function mba834SyncQuick(){const role=authUser&&!isSuper()?mba834Role(accessRecord):'',key=role?authGeneration+':'+role:'';if(key===mba834QuickKey)return;mba834QuickOff?.();mba834QuickOff=null;mba834QuickKey=key;mba834Quick={};if(!role)return;mba834QuickOff=onValue(ref(db,'v3/quickVisibilityV1130/'+role),s=>{if(mba834QuickKey!==key)return;mba834Quick=s.val()||{};syncTournamentListeners();render();},()=>{if(mba834QuickKey!==key)return;mba834Quick={};syncTournamentListeners();render();});}
+let mba834Admin={},mba834AdminOwner='',mba834Loaded=false,mba834Loading=false,mba834Error='',mba834Tid='',mba834Busy=false;
+function mba834Load(){if(!isSuper()||mba834Loading||mba834Loaded)return;const owner=authUser.uid;mba834Loading=true;get(ref(db,'v3/quickVisibilityV1130')).then(s=>{if(authUser?.uid===owner){mba834Admin=s.val()||{};mba834Loaded=true;}}).catch(e=>{if(authUser?.uid===owner)mba834Error=errText(e);}).finally(()=>{mba834Loading=false;if(authUser?.uid===owner&&isSuper()&&page==='access'&&mba793AccessTab==='quickvisibility')render();});}
+function mba832VisibilityPanel(){if(!isSuper())return '';if(mba834AdminOwner!==authUser.uid){mba834AdminOwner=authUser.uid;mba834Admin={};mba834Loaded=false;mba834Error='';mba834Tid='';}if(!mba834Loaded&&!mba834Loading&&!mba834Error)queueMicrotask(mba834Load);if(mba833Owner!==authUser.uid){mba833Owner=authUser.uid;mba833Catalog={};mba833Loaded=false;mba833Error='';}if(!mba833Loaded&&!mba833Loading&&!mba833Error)queueMicrotask(mba833Load);const t=store.tournaments.find(x=>x.id===mba834Tid)||active()||store.tournaments[0];if(!t)return '<section class="card"><h2>Quick Visibility</h2><p>No tournaments.</p></section>';mba834Tid=t.id;const flags={guest:!!mba833Catalog[t.id],viewer:mba834Admin.viewer?.[t.id]===true,admin:mba834Admin.admin?.[t.id]===true,umpire:mba834Admin.umpire?.[t.id]===true};const labels={guest:'Guest',viewer:'Viewer',admin:'Admin',umpire:'Umpire / Scorer'};const ready=mba834Loaded&&mba833Loaded;return '<section class="card mba830-guest"><h2>Quick Visibility</h2><form id="mba834-quick"><label class="field">Tournament<select name="tid">'+store.tournaments.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===t.id?'selected':'')+'>'+esc(mba792TournamentLabel(x))+'</option>').join('')+'</select></label><fieldset '+(ready?'':'disabled')+'><div class="actions"><button type="button" class="btn" data-mba834-all="1">Select All</button><button type="button" class="btn" data-mba834-all="0">Deselect All</button></div><div class="mba830-choices">'+Object.entries(labels).map(([k,l])=>'<label class="choice"><input type="checkbox" name="'+k+'" '+(flags[k]?'checked':'')+'> '+esc(l)+'</label>').join('')+'</div><p class="helper">Adds view access only. Existing permissions and restrictions remain authoritative; clearing a quick grant does not remove access granted elsewhere. New Guest access starts with Live Matches only; existing Guest feature choices are retained.</p><button class="btn primary" type="submit">Save Visibility</button></fieldset>'+(!ready?'<p class="notice">'+esc(mba834Error||mba833Error||'Checking Firebase permissions…')+'</p>':'')+'</form></section>';}
+document.addEventListener('change',e=>{if(e.target.matches('#mba834-quick select[name="tid"]')){mba834Tid=e.target.value;render();}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mba834-all]');if(!b)return;for(const el of b.closest('form').querySelectorAll('input[type=checkbox]'))el.checked=b.dataset.mba834All==='1';},true);
+document.addEventListener('submit',e=>{const f=e.target.closest('#mba834-quick');if(!f)return;e.preventDefault();e.stopImmediatePropagation();if(!isSuper()||!mba834Loaded||!mba833Loaded||mba834Busy||writePending||readError||!remoteReady)return;const d=new FormData(f),tid=String(d.get('tid')||''),owner=authUser.uid,b=f.querySelector('[type="submit"]');if(!store.tournaments.some(t=>t.id===tid)||!confirm('Save separate view grants? No existing edit rights will change.'))return;mba834Busy=true;b.disabled=true;(async()=>{const p={};for(const role of ['viewer','admin','umpire'])p['v3/quickVisibilityV1130/'+role+'/'+tid]=d.has(role)?true:null;const old=(await get(ref(db,'v3/guestV1130/catalog/'+tid))).val();if(d.has('guest')&&!old){const snap=await get(ref(db,'v3/tournaments/'+tid));if(!snap.exists())throw Error('Tournament not found');const t=dbToTournament(snap.val(),tid),features=Object.fromEntries(Object.keys(mba833Labels).map(k=>[k,k==='live']));p['v3/guestV1130/catalog/'+tid]={name:mba833Text(t.name,120),date:mba833Text(t.date,40),features};p['v3/guestV1130/content/'+tid]=mba833Projection(t,features,{},{});}else if(!d.has('guest')){p['v3/guestV1130/catalog/'+tid]=null;p['v3/guestV1130/content/'+tid]=null;}if(authUser?.uid!==owner||!isSuper()||writePending||readError)throw Error('Account state changed');await update(ref(db),p);const [q,g]=await Promise.all([get(ref(db,'v3/quickVisibilityV1130')),get(ref(db,'v3/guestV1130/catalog'))]);if(authUser?.uid!==owner||!isSuper())return;mba834Admin=q.val()||{};mba833Catalog=g.val()||{};for(const role of ['viewer','admin','umpire'])if((mba834Admin[role]?.[tid]===true)!==d.has(role))throw Error('Visibility read-back mismatch');if(Boolean(mba833Catalog[tid])!==d.has('guest'))throw Error('Guest read-back mismatch');alert('Separate visibility saved and read back. Existing settings unchanged.');render();})().catch(err=>alert('Quick Visibility: '+errText(err))).finally(()=>{mba834Busy=false;if(b.isConnected)b.disabled=false;});},true);
 
 mbaV7InstallNavigation();
 mbaV71AddNavigationShortcuts();
