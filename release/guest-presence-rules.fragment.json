@@ -1,0 +1,20 @@
+{
+  "guestPresence": {
+    ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && (root.child('admins').child(auth.uid).child('active').val() === true && root.child('admins').child(auth.uid).child('role').val() === 'super' || root.child('v3/access').child(auth.uid).child('active').val() === true && root.child('v3/access').child(auth.uid).child('role').val() === 'super')",
+    "$uid": {
+      "lastSeen": {
+        ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('v3/appControl/mode').val() === 'normal' && newData.exists()",
+        ".validate": "newData.isNumber() && newData.val() >= now - 15000 && newData.val() <= now + 15000"
+      },
+      "sessions": {
+        "$sid": {
+          ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'anonymous' && (!newData.exists() || (root.child('v3/appControl/mode').val() === 'normal'))",
+          ".validate": "$sid.matches(/^[A-Za-z0-9_-]{8,100}$/) && newData.isNumber() && newData.val() >= now - 15000 && newData.val() <= now + 15000"
+        }
+      },
+      "$other": {
+        ".validate": false
+      }
+    }
+  }
+}
