@@ -13,19 +13,19 @@
   "theme_color": "#101f3a",
   "icons": [
     {
-      "src": "./mba-icon-192.png",
+      "src": "./mba-icon-192-v1129.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./mba-icon-512.png",
+      "src": "./mba-icon-512-v1129.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./mba-icon-maskable-512.png",
+      "src": "./mba-icon-maskable-512-v1129.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
