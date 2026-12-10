@@ -12406,7 +12406,49 @@ document.getElementById('mba816-update-now')?.addEventListener('click',()=>{if(w
 /* Explicit public schedule publication. Does not copy score records or private metadata. */
 function mba817GuestIndex(t){const matches={};for(const m of t.fixtures||[]){if(!m.a||!m.b)continue;const c=t.categories.find(x=>x.id===m.categoryId);if(!c)continue;const label=id=>entryLabel(t,c,id).slice(0,240);matches[m.id]={category:String(c.name||'Match').slice(0,120),sideA:label(m.a),sideB:label(m.b),court:Number(m.court)||0,slot:Number(m.slot)||0};}return {version:1,...(Object.keys(matches).length?{matches}:{})};}
 const mba817OldViewerPanel=mba793ViewerPanel;
-function mba830GuestPermissions(){return mba817GuestPanel();}
+/* Independent guest publication candidate. Backend release gate remains closed. */
+const mba833Ready=false;
+const mba833Labels={live:'Live Matches',notices:'Notices',fixtures:'Fixtures',results:'Results',overall:'Overall Team Points',categories:'Category Tables'};
+let mba833Tid='',mba833Catalog={},mba833Loading=false,mba833Loaded=false,mba833Owner='',mba833Error='';
+function mba833Text(value,max){const s=String(value??'').trim().slice(0,max);if(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?:\d[ .()+-]*){10,}/.test(s))throw Error('Possible contact details in guest publication. Review the public text.');return s;}
+function mba833Rows(rows){return Object.fromEntries(rows.map((r,i)=>['r'+String(i).padStart(5,'0'),{name:mba833Text(r.name,240),played:Number(r.p)||0,won:Number(r.w)||0,lost:Number(r.l)||0,points:Number(r.pts)||0}]));}
+function mba833Projection(t,features,notices,visibility){
+ const matches={},results={},upcoming={};
+ for(const m of t.fixtures||[]){if(!m.a||!m.b)continue;const c=t.categories.find(x=>x.id===m.categoryId);if(!c)continue;
+ const row={category:mba833Text(c.name,120),sideA:mba833Text(entryLabel(t,c,m.a),240),sideB:mba833Text(entryLabel(t,c,m.b),240),court:Number(m.court)||0,slot:Number(m.slot)||0};
+ matches[m.id]=row;const score=t.results?.[m.id],winner=scoreWinner(score,effectiveRules(t,c,m));
+ if(winner){results[m.id]={...row,winner,...(score.mode==='winner'?{}:{a:Number(score.a),b:Number(score.b)})};}else upcoming[m.id]=row;
+ }
+ const out={};if(features.live)out.live=matches;if(features.fixtures)out.fixtures=upcoming;if(features.results)out.results=results;
+ if(features.overall)out.overall=mba833Rows(mbaTeamOverallData(t));
+ if(features.categories){out.categories={};for(const c of mba762LeagueCategories(t)){const groups=c.groups?.length?[{id:null,name:'General'},...c.groups]:[{id:undefined,name:''}];groups.forEach((g,i)=>{const rows=standings(t,c.id,g.id);if(rows.length)out.categories[c.id+'_'+i]={name:mba833Text(c.name+(g.name?' · '+g.name:''),120),rows:mba833Rows(rows)};});}}
+ if(features.notices){out.notices={};for(const [id,n] of Object.entries(notices||{})){if(!n||visibility?.[id]?.hidden===true||Number(n.expiresAt)<=Date.now()||!(n.audience==='all'||(n.audience==='tournament'&&n.tournamentId===t.id)))continue;out.notices[id]={title:mba833Text(n.title,80),body:mba833Text(n.body,300),createdAt:Number(n.createdAt)||0,expiresAt:Number(n.expiresAt)};}}
+ return out;
+}
+function mba833Load(){if(!mba833Ready||!isSuper()||mba833Loading||mba833Loaded)return;const owner=authUser.uid;mba833Loading=true;get(ref(db,'v3/guestV1130/catalog')).then(s=>{if(authUser?.uid===owner){mba833Catalog=s.val()||{};mba833Loaded=true;}}).catch(e=>{if(authUser?.uid===owner)mba833Error=errText(e);}).finally(()=>{mba833Loading=false;if(authUser?.uid===owner&&isSuper()&&page==='access'&&mba793AccessTab==='guestpermissions')render();});}
+function mba830GuestPermissions(){
+ if(!isSuper())return '';
+ if(mba833Owner!==authUser.uid){mba833Owner=authUser.uid;mba833Catalog={};mba833Loaded=false;mba833Error='';mba833Tid='';}
+ if(mba833Ready&&!mba833Loaded&&!mba833Loading&&!mba833Error)queueMicrotask(mba833Load);
+ const t=store.tournaments.find(x=>x.id===mba833Tid)||store.tournaments.find(x=>x.id===active()?.id)||store.tournaments[0];
+ if(!t)return '<section class="card"><h2>Guest Permissions</h2><p>No tournaments available.</p></section>';
+ mba833Tid=t.id;const cfg=mba833Catalog[t.id],disabled=!mba833Ready||!mba833Loaded;
+ return '<section class="card mba830-guest"><h2>Guest Permissions</h2><p class="helper">Independent of Viewer and staff permissions. Only selected public features are available to guests.</p><form id="mba833-guest-form"><label class="field">Tournament<select name="tid">'+store.tournaments.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===t.id?'selected':'')+'>'+esc(mba792TournamentLabel(x))+'</option>').join('')+'</select></label><fieldset '+(disabled?'disabled':'')+'><label class="choice"><input type="checkbox" name="enabled" '+(cfg?'checked':'')+'> Show this tournament to Guests</label><div class="mba830-choices">'+Object.entries(mba833Labels).map(([k,l])=>'<label class="choice"><input type="checkbox" name="'+k+'" '+(cfg?.features?.[k]===true?'checked':'')+'> '+esc(l)+'</label>').join('')+'</div><button type="submit" class="btn primary">Save Guest Permissions</button></fieldset>'+(!mba833Ready?'<p class="notice">Independent Firebase security and live sync verification pending. No guest permissions can be changed here yet.</p>':mba833Error?'<p class="notice">'+esc(mba833Error)+'</p>':!mba833Loaded?'<p class="helper">Loading guest settings…</p>':'')+'</form><a class="btn" href="./guest.html" target="_blank" rel="noopener">Guest View</a></section>';
+}
+document.addEventListener('change',e=>{if(e.target.matches('#mba833-guest-form select[name="tid"]')){mba833Tid=e.target.value;render();}},true);
+document.addEventListener('submit',e=>{
+ const f=e.target.closest('#mba833-guest-form');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
+ if(!mba833Ready||!mba833Loaded||!isSuper()||writePending||readError||!remoteReady)return;
+ const d=new FormData(f),tid=String(d.get('tid')||''),features=Object.fromEntries(Object.keys(mba833Labels).map(k=>[k,d.has(k)])),enabled=d.has('enabled'),owner=authUser.uid,b=f.querySelector('button[type="submit"]');
+ if(!store.tournaments.some(t=>t.id===tid)||!confirm(enabled?'Publish selected public information to Guests?':'Hide tournament from Guests?'))return;
+ b.disabled=true;
+ (async()=>{const patch={};const base='v3/guestV1130/';if(enabled){const [fresh,n,v]=await Promise.all([get(ref(db,'v3/tournaments/'+tid)),get(ref(db,'v3/announcements')),get(ref(db,'v3/noticeVisibility'))]);if(!fresh.exists())throw Error('Tournament missing');const t=dbToTournament(fresh.val(),tid);
+ patch[base+'catalog/'+tid]={name:mba833Text(t.name,120),date:mba833Text(t.date,40),features};patch[base+'content/'+tid]=mba833Projection(t,features,n.val(),v.val());}else{patch[base+'catalog/'+tid]=null;patch[base+'content/'+tid]=null;}
+ if(authUser?.uid!==owner||!isSuper()||writePending||readError)throw Error('Account or app state changed');await update(ref(db),patch);
+ const saved=(await get(ref(db,base+'catalog/'+tid))).val();if(Boolean(saved)!==enabled||enabled&&Object.keys(features).some(k=>saved?.features?.[k]!==features[k]))throw Error('Guest setting read-back mismatch');
+ if(saved)mba833Catalog[tid]=saved;else delete mba833Catalog[tid];alert('Guest settings saved and verified. Existing Viewer and staff settings unchanged.');render();
+ })().catch(err=>alert('Guest Permissions: '+errText(err))).finally(()=>{if(b.isConnected)b.disabled=false;});
+},true);
 function mba817GuestPanel(){return '<section class="card"><h3>Guest Live Score · Published Schedule</h3><p class="helper">Only published tournaments and their score labels are available to guests. Refresh publication after any fixture or player-name changes. Scores themselves update live without republishing.</p><button type="button" class="btn primary" id="mba817-publish">Refresh Guest Schedule</button><a class="btn" href="./guest.html" target="_blank" rel="noopener">Guest Live Score</a></section>';};
 document.addEventListener('click',async e=>{if(!e.target.closest('#mba817-publish'))return;if(!isSuper()||!remoteReady||readError||writePending||mba776Busy||mbaUmpire)return alert('Finish current changes before publishing.');if(!confirm('Refresh the public guest schedule for all currently visible tournaments?'))return;const b=e.target.closest('#mba817-publish');b.disabled=true;try{const updates={};for(const t of store.tournaments){if(publicTournaments[t.id]?.visible===true)updates['v3/guestLiveIndex/'+t.id]=mba817GuestIndex(t);}if(!Object.keys(updates).length)return alert('No public tournaments selected.');await update(ref(db),updates);alert('Guest schedule refreshed. Live scores update automatically.');}catch(err){alert('Guest schedule: '+errText(err));}finally{if(b.isConnected)b.disabled=false;}},true);
 
