@@ -10109,7 +10109,7 @@ document.addEventListener('click',e=>{
  const close=e.target.closest('button[data-mba783-cancel-editor]');if(close){e.preventDefault();e.stopImmediatePropagation();close.closest('form')?.reset();close.closest('details').open=false;return;}
  const b=e.target.closest('button[data-mba783-action]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
  (async()=>{need(mba776Admin(),'Super Admin online access required.');const t=active();need(t?.mbaLeague,'Select MBA League.');const action=b.dataset.mba783Action,tid=t.id;
- if(action==='auto-all'||action==='reshuffle-all'){const reshuffle=action==='reshuffle-all',keys=mba776Keys(t).filter(k=>mba783Complete(t,k)&&t.mbaLeague.locked?.[k]&&(reshuffle||mba783Missing(t,k).length));need(keys.length,'Confirm draws first.');if(reshuffle){need(!t.mbaLeague.fixtureOrderLocked&&!mba800Started(t),'Unlock fixture order first; reshuffle is disabled after play starts.');if(!confirm('Reshuffle unscored league fixtures? Pairs remain.'))return;}await mba776Save(tid,x=>mba783Auto(x,keys,reshuffle));return;}
+ if(action==='auto-all'||action==='reshuffle-all'){const reshuffle=action==='reshuffle-all',keys=mba776Keys(t).filter(k=>mba783Complete(t,k)&&t.mbaLeague.locked?.[k]&&(reshuffle||mba783Missing(t,k).length));need(keys.length,'Confirm draws first.');if(mba844Supported(t,keys,reshuffle)){await mba844PreviewApply(t,keys,reshuffle);return;}if(reshuffle){need(!t.mbaLeague.fixtureOrderLocked&&!mba800Started(t),'Unlock fixture order first; reshuffle is disabled after play starts.');if(!confirm('Reshuffle unscored league fixtures? Pairs remain.'))return;}await mba776Save(tid,x=>mba783Auto(x,keys,reshuffle));return;}
  need(!t.mbaLeague.fixtureOrderLocked,'Unlock fixture order first.');const ids=action==='clear-all'?t.fixtures.map(m=>m.id):action==='clear-category'?mba776Matches(t,b.dataset.key).map(m=>m.id):[b.dataset.id];
  if(!mba803ClearConfirm(t,ids))return;const beforeResults=JSON.stringify(mba761Canonical(Object.fromEntries(ids.map(id=>[id,t.results[id]||null]))));await mba776Save(tid,x=>{need(!x.mbaLeague.fixtureOrderLocked,'Unlock fixture order first.');need(JSON.stringify(mba761Canonical(Object.fromEntries(ids.map(id=>[id,x.results[id]||null]))))===beforeResults,'Scores changed. Review and confirm again.');mba783DropMatches(x,ids);if(action==='clear-all')delete x.mbaLeague.overallTie;else if(x.mbaLeague.overallTie)need(!mba794TieRounds(x).some(rd=>rd.matches.some(id=>ids.includes(id))),'Reset overall tie-break first.');return 'mba803-clear';});
  })().catch(err=>alert('MBA League: '+errText(err)));
@@ -12771,6 +12771,102 @@ const mba843PreviousLive=mbaV75RenderLive;
 mbaV75RenderLive=function(){mba843PreviousLive();mba843PrioritizeLive();};
 const mba843PreviousRender=render;
 render=function(){mba843PreviousRender();mba843PrioritizeLive();};
+
+
+/* V11.38: balanced four-team, two-court league schedule. No score or draw changes. */
+function mba844Owners(t,m){
+ const c=t.categories.find(x=>x.id===m.categoryId);
+ return [m.a,m.b].map(id=>mba790Owner(t,c,c?.entrants.find(e=>e.id===id)));
+}
+function mba844Audit(t){
+ const defs=mba788Definitions(t), names=new Map(defs.map(d=>[d.id,d.name])), slots=new Map(), clashes=[],unassigned=[],regular=mba789Regular(t),courts=new Map(defs.map(d=>[d.id,[0,0]])), opponents=new Map(),cats=new Map(),opRepeat=[],catRepeat=[];
+ for(const m of t.fixtures){const os=mba844Owners(t,m);if(os.some(x=>!names.has(x))||os[0]===os[1])unassigned.push(m.id);const slot=Number(m.slot),map=slots.get(slot)||new Map();for(const id of new Set(os.filter(x=>names.has(x)))){const a=map.get(id)||[];a.push(m);map.set(id,a);}slots.set(slot,map);}
+ for(const [slot,map] of slots)for(const [id,ms] of map)if(ms.length>1)clashes.push('Slot '+slot+' · '+names.get(id)+' · Courts '+ms.map(m=>m.court).join(' & '));
+ for(const m of regular.slice().sort((a,b)=>a.slot-b.slot||a.court-b.court)){const os=mba844Owners(t,m);for(let i=0;i<2;i++){const id=os[i],other=os[1-i];if(!names.has(id))continue;const prev=opponents.get(id),cat=cats.get(id);if(prev?.other===other)opRepeat.push(names.get(id)+' · slot '+m.slot);if(cat?.category===m.categoryId)catRepeat.push(names.get(id)+' · slot '+m.slot);opponents.set(id,{other});cats.set(id,{category:m.categoryId});const row=courts.get(id);if(m.court===1||m.court===2)row[m.court-1]++;}}
+ const full=regular.length===mba797MatchCount(t)&&regular.length>0,allTeams=new Set(regular.flatMap(m=>mba844Owners(t,m)).filter(x=>names.has(x))).size===defs.length&&defs.length===4;
+ return {clashes,unassigned,opRepeat,catRepeat,full,allTeams,courts,regular:regular.length,slots:slots.size,courtBalanced:t.courts===2&&full&&[...courts.values()].every(x=>Math.abs(x[0]-x[1])<=1)};
+}
+function mba844Supported(t,keys,reshuffle){
+ const all=mba776Keys(t);
+ return !!t.mbaLeague&&Number(t.courts)===2&&all.length===4&&mba788Definitions(t).length===4&&keys.length===all.length&&all.every(k=>keys.includes(k)&&t.mbaLeague.locked?.[k]&&mba783Complete(t,k))&&!t.fixtures.some(m=>m.mbaLeagueExtra||m.stage!=='league')&&(reshuffle||t.fixtures.length===0);
+}
+function mba844Schedule(t,keys,seed){
+ mba790Ready(t);
+ const rng=seededRandom(seed),defs=mba788Definitions(t).map(d=>d.id).sort(),rest=Number(t.settings?.minRestSlots??1);
+ need(Number.isSafeInteger(rest)&&rest>=0,'Invalid player rest setting.');
+ const pool=keys.flatMap(k=>makeRoundRobin(mba776Cat(t,k))).map(m=>{
+  const owners=mba844Owners(t,m),ids=owners.map(x=>defs.indexOf(x)).sort((a,b)=>a-b);
+  need(ids.every(x=>x>=0)&&ids[0]!==ids[1],'Assign each pair to a different team.');
+  const type=ids.includes(0)?ids[1]-1:defs.findIndex((_,i)=>i!==0&&!ids.includes(i))-1;
+  const players=[...entrantPlayers(t,m.categoryId,m.a),...entrantPlayers(t,m.categoryId,m.b)];
+  need(players.length>0&&new Set(players).size===players.length,'Invalid player assignment.');
+  return {m,ids,type,players};
+ });
+ need(pool.length===24&&new Set(pool.map(x=>x.m.id)).size===24,'Expected 24 unique league matches.');
+ const candidates=[];
+ for(let i=0;i<pool.length;i++)for(let j=i+1;j<pool.length;j++){
+  const a=pool[i],b=pool[j];if(a.type!==b.type||a.m.categoryId===b.m.categoryId||new Set([...a.ids,...b.ids]).size!==4||a.players.some(x=>b.players.includes(x)))continue;
+  const cats=Array(4);for(const id of a.ids)cats[id]=a.m.categoryId;for(const id of b.ids)cats[id]=b.m.categoryId;
+  candidates.push({a,b,mask:(1<<i)|(1<<j),type:a.type,cats,players:[...a.players,...b.players]});
+ }
+ const all=(1<<24)-1;let solution=null,stepUsed=1;
+ for(const step of [...new Set([1,rest+1])]){
+  let nodes=0;const history=[],types=[0,0,0],counts=Array.from({length:4},()=>new Map());
+  function search(mask){
+   if(mask===all)return true;if(++nodes>90000)return false;
+   const depth=history.length,last=history[depth-1],min=Math.min(...types),choices=[];
+   for(const p of candidates){
+    if((mask&p.mask)||types[p.type]!==min||last?.type===p.type)continue;
+    if(last&&p.cats.some((c,i)=>c===last.cats[i]))continue;
+    if(history.slice(Math.max(0,depth-Math.floor(rest/step))).some(q=>p.players.some(id=>q.players.includes(id))))continue;
+    let rank=0;for(let i=0;i<4;i++)rank+=(counts[i].get(p.cats[i])||0);
+    choices.push({p,rank:rank+rng()*1.6});
+   }
+   choices.sort((a,b)=>a.rank-b.rank);
+   for(const {p} of choices){history.push(p);types[p.type]++;for(let i=0;i<4;i++)counts[i].set(p.cats[i],(counts[i].get(p.cats[i])||0)+1);
+    if(search(mask|p.mask))return true;
+    history.pop();types[p.type]--;for(let i=0;i<4;i++)counts[i].set(p.cats[i],counts[i].get(p.cats[i])-1);
+    if(nodes>90000)return false;
+   }return false;
+  }
+  if(search(0)){solution=history.slice();stepUsed=step;break;}
+ }
+ need(solution,'No safe balanced schedule found. Existing fixtures unchanged. Review rest settings or retry.');
+ // Each of the three opponent partitions occurs four times. Put the side containing team 0 on court 1 exactly twice per partition.
+ const orientation=[0,1,2].map(()=>shuffle([true,true,false,false],rng)),at=[0,0,0],out=[];
+ for(const [i,p] of solution.entries()){
+  const first=p.a.ids.includes(0)?p.a:p.b,second=first===p.a?p.b:p.a,order=orientation[p.type][at[p.type]++]?[first,second]:[second,first],slot=1+i*stepUsed;
+  order.forEach((x,j)=>out.push({...x.m,slot,court:j+1,order:slot*2+j+1}));
+ }
+ return out;
+}
+function mba844Signature(t){
+ return JSON.stringify(mba761Canonical({courts:t.courts,settings:t.settings,categories:t.categories,teams:t.teams,mbaLeague:t.mbaLeague,fixtures:t.fixtures,results:t.results}));
+}
+const mba844OldAuto=mba783Auto;
+mba783Auto=function(t,keys,reshuffle=false,seed=Date.now()){
+ if(!mba844Supported(t,keys,reshuffle))return mba844OldAuto(t,keys,reshuffle);
+ need(!mba800Started(t)&&!t.mbaLeague.fixtureOrderLocked,'Fixture order locked or scores exist.');
+ const old=new Map(t.fixtures.map(m=>[m.id,m])),list=mba844Schedule(t,keys,seed);
+ const next=list.map(m=>({...m,...old.get(m.id),slot:m.slot,court:m.court,order:m.order}));
+ const scratch={...t,fixtures:next},v=mba844Audit(scratch),check=fixturesCheck(scratch);
+ need(check.valid&&!check.restAlerts.length&&v.full&&v.allTeams&&!v.clashes.length&&!v.unassigned.length&&!v.opRepeat.length&&!v.catRepeat.length&&v.courtBalanced,'Balanced fixture validation failed. Existing fixtures unchanged.');
+ t.fixtures=next;
+};
+async function mba844PreviewApply(t,keys,reshuffle){
+ const before=mba844Signature(t),draft=deep(t);mba783Auto(draft,keys,reshuffle,Date.now());const v=mba844Audit(draft),defs=new Map(mba788Definitions(draft).map(d=>[d.id,d.name]));
+ const lines=draft.fixtures.slice().sort((a,b)=>a.slot-b.slot||a.court-b.court).map(m=>'S'+m.slot+' C'+m.court+' · '+(draft.categories.find(c=>c.id===m.categoryId)?.name||'')+' · '+mba844Owners(draft,m).map(id=>defs.get(id)||'?').join(' vs '));
+ if(!confirm('BALANCED SHUFFLE PREVIEW\n'+v.regular+' matches · '+v.slots+' occupied slots · '+v.clashes.length+' team overlaps\n\n'+lines.join('\n')+'\n\nApply this exact order? Cancel keeps existing fixtures.'))return;
+ await mba776Save(t.id,x=>{need(mba844Signature(x)===before,'Tournament changed. Preview again.');need(!mba800Started(x)&&!x.mbaLeague.fixtureOrderLocked,'Scores exist or order locked.');x.fixtures=deep(draft.fixtures);});
+}
+const mba844OldValidation=mba793ValidationPanel;
+mba793ValidationPanel=function(t){
+ const html=mba844OldValidation(t);if(!t?.mbaLeague)return html;
+ const v=mba844Audit(t),line=(ok,label)=>'<div class="'+(ok?'mba793-ok':'mba793-warn')+'">'+(ok?'✓ ':'! ')+esc(label)+'</div>',has=v.regular>0;
+ const extra=line(has&&v.allTeams,v.allTeams?'All 4 teams included':'Team assignment / coverage incomplete')+line(has&&!v.clashes.length&&!v.unassigned.length,v.clashes.length?v.clashes.length+' team overlap(s)':v.unassigned.length?'Unassigned team ownership':'No team overlap')+v.clashes.map(x=>line(false,x)).join('')+line(has&&!v.opRepeat.length,v.opRepeat.length?v.opRepeat.length+' consecutive opponent repeats':'No consecutive opponent repeats')+line(has&&!v.catRepeat.length,v.catRepeat.length?v.catRepeat.length+' consecutive category repeats':'Categories mixed without consecutive team repeats')+line(v.courtBalanced,'Court distribution: '+(v.courtBalanced?'balanced':'review')+' · '+[...v.courts.entries()].map(([id,x])=>(mba788Definitions(t).find(d=>d.id===id)?.name||id)+' '+x.join('/')).join(' · '));
+ const output=v.clashes.length||v.unassigned.length?html.replace('✓ ALL FIXTURES VERIFIED','! Review team overlaps / assignments').replace('class="mba793-ok">! Review team overlaps','class="mba793-warn">! Review team overlaps'):html;
+ return output.replace(/<\/section>$/,extra+'</section>');
+};
 
 mbaV7InstallNavigation();
 mbaV71AddNavigationShortcuts();
