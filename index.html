@@ -1737,6 +1737,20 @@ body.mba842-signed .mba763-support .mba811-request-status[data-state="rejected"]
 #mba-v75-live-root.mba842-viewer .mba810-section-title{background:#fff!important;color:#a51e34!important;border:0!important;font-size:15px!important}
 #mba-v75-live-root.mba842-viewer .mba842-hidden-panel{display:none!important}
 #mba-v75-live-root.mba842-viewer footer{color:#536780!important}
+</style><style id="mba843-priority-live-css">
+/* Keep the existing live panel directly under its header for Viewer and Admin. */
+#mba-v75-live-root .mba843-priority-live{max-width:780px;margin:0 auto 6px!important;background:#101f34!important;color:#e7eef9!important;border:0!important;border-radius:0 0 8px 8px!important;padding:6px 8px!important}
+#mba-v75-live-root .mba843-priority-live .mba810-section-title{background:transparent!important;color:#e7eef9!important;padding:0!important;border:0!important;font-size:13px!important;margin:0 0 4px!important}
+#mba-v75-live-root .mba843-priority-live .mba-v75-muted{color:#dce8f6!important;font-size:12px!important;margin:4px 0!important}
+#mba-v75-live-root .mba843-priority-live .mba793-live-card{padding:5px 7px!important;margin:3px 0!important;background:#142b43!important;color:white!important;border-radius:6px!important}
+#mba-v75-live-root .mba843-priority-live .mba792-meta,#mba-v75-live-root .mba843-priority-live .mba792-meta .mba791-match-no,#mba-v75-live-root .mba843-priority-live .mba792-meta .mba792-umpire,#mba-v75-live-root .mba843-priority-live .mba792-meta small{color:#f4f8ff!important;font-weight:750!important;font-size:12px!important}
+#mba-v75-live-root .mba843-priority-live .mba793-live-side{display:flex!important;align-items:center;justify-content:space-between;gap:4px;padding:3px!important;background:#f4f7fb!important;color:#142b43!important}
+#mba-v75-live-root .mba843-priority-live .mba791-entry{display:flex!important;flex-direction:column;align-items:flex-start;gap:0;min-width:0}
+#mba-v75-live-root .mba843-priority-live .mba791-entry>.and{display:none}
+#mba-v75-live-root .mba843-priority-live .mba791-person,#mba-v75-live-root .mba843-priority-live .mba791-person *,#mba-v75-live-root .mba843-priority-live .mba791-entry{color:#142b43!important;font-size:13px!important;line-height:1.15}
+#mba-v75-live-root .mba843-priority-live .mba789-club{color:#40566c!important}
+#mba-v75-live-root .mba843-priority-live .mba792-score{width:36px;min-width:36px;height:36px;padding:0;display:grid;place-items:center;background:#245b9e;color:white}
+#mba-v75-live-root .mba843-priority-live .mba792-score small{display:none}
 </style></head>
 <body class="mba809-loading"><div id="mba809-loader" role="status" aria-live="polite"><img src="./mba-official-logo-v1129.svg" alt="MBA"><b>MBA Tournaments</b><span id="mba809-loading-text">Checking account and permissions…</span><button id="mba809-reload" type="button" hidden>Retry / Reload</button></div><div id="mba809-toast" role="status" hidden></div><header><div class="container header-top"><div class="brand-head"><img class="brand-mark mba809-brand-logo" src="./mba-official-logo-v1129.svg" alt="MBA logo"><h1>MBA Tournaments</h1><p>Badminton Tournament Manager</p><span class="mba-maker-credit">App created by <strong>Usthad</strong></span></div></div>
 <div class="container mba-header-controls noprint" aria-label="Display preferences and time"><label class="mba-ui-control"><span>🎨 Color Theme</span><select id="mba-theme-select" aria-label="Color Theme"><option value="classic">Classic Blue</option><option value="light">Light</option><option value="dark">Dark</option><option value="navy">Navy &amp; Gold</option></select></label><label class="mba-ui-control"><span>🌐 Language</span><select id="mba-lang-select" aria-label="Language"><option value="en">English</option><option value="ml">മലയാളം</option></select></label><div class="mba-clock" role="timer" aria-label="Current time"><span class="mba-clock-label">🕒 Time</span><strong id="mba-clock-time">--:--:--</strong></div><button id="mba-global-share-link" class="btn mba-global-share-link noprint" type="button" title="Copy live Production app link">↗ Share App Link</button></div></header>
@@ -12738,6 +12752,25 @@ const mba842PreviousLive=mbaV75RenderLive;
 mbaV75RenderLive=function(){mba842PreviousLive();mba842ViewerPresentation();};
 const mba842PreviousRender=render;
 render=function(){mba842PreviousRender();mba842ViewerPresentation();};
+
+
+/* Relocate existing authorized live panel only; never generate scores or modify role checks. */
+function mba843PrioritizeLive(){
+ if(!authUser||authUser.isAnonymous||isSuper()||mba810Staff()||!mba784Ready())return;
+ const root=document.getElementById('mba-v75-live-root');
+ if(root&&!root.hidden&&mbaV75LiveRequested()){
+  if(!mba793Feature('live'))return;
+  const header=root.querySelector('.mba-v75-live-header'),live=root.querySelector('.mba784-live-top');
+  if(header&&live){live.classList.remove('mba842-hidden-panel');live.classList.add('mba843-priority-live');if(header.nextElementSibling!==live)header.after(live);}
+ }else if(!mbaV75LiveRequested()){
+  const header=document.querySelector('body > header'),live=document.getElementById('mba784-live');
+  if(header&&live&&header.nextElementSibling!==live)header.after(live);
+ }
+}
+const mba843PreviousLive=mbaV75RenderLive;
+mbaV75RenderLive=function(){mba843PreviousLive();mba843PrioritizeLive();};
+const mba843PreviousRender=render;
+render=function(){mba843PreviousRender();mba843PrioritizeLive();};
 
 mbaV7InstallNavigation();
 mbaV71AddNavigationShortcuts();
