@@ -50,7 +50,7 @@ function mba841GuestImage(p){return typeof p?.imageData==='string'&&p.imageData.
 async function mba841LoadGuestGallery(){
  const g=generation,tid=event.value,round=++mba841GalleryRound;if(!tid||!allowed('gallery')||activeTab!=='gallery')return;
  mba841GalleryLoading=true;featureData.gallery={};paintFeatures();const rows={};
- await Promise.all(mba841GuestIds.map(async id=>{try{const s=await get(ref(db,'v3/posters/'+tid+'/'+id));if(s.exists()&&mba841GuestImage(s.val()))rows[id]=s.val();}catch{}}));
+ await Promise.all(mba841GuestIds.map(async id=>{try{const fields=['title','imageData','createdAt'],s=await Promise.all(fields.map(k=>get(ref(db,'v3/posters/'+tid+'/'+id+'/'+k))));const p=Object.fromEntries(fields.map((k,i)=>[k,s[i].val()]));if(mba841GuestImage(p))rows[id]=p;}catch{}}));
  if(g!==generation||round!==mba841GalleryRound||event.value!==tid)return;
  mba841GalleryLoading=false;featureData.gallery=rows;paintFeatures();
 }
