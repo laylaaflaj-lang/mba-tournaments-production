@@ -1,5 +1,5 @@
 /* MBA Tournaments Production install shell — no user/auth/finance data is cached. */
-const CACHE_NAME='mba-prod-pwa-shell-11-37-live-priority';
+const CACHE_NAME='mba-prod-pwa-shell-11-38-balanced-fixtures';
 const OFFLINE='./offline.html';
 const SHELL=['./offline.html','./manifest.webmanifest','./mba-icon-192-v1129.png','./mba-icon-512-v1129.png','./mba-icon-maskable-512-v1129.png','./mba-official-logo-v1129.svg','./venue-location-qr.png'];
 self.addEventListener('install',event=>{
