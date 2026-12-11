@@ -1732,7 +1732,7 @@ body.mba842-signed .mba763-support .mba811-request-status[data-state="rejected"]
 #mba-v75-live-root.mba842-viewer .mba810-nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;margin:7px 0!important}
 #mba-v75-live-root.mba842-viewer .mba810-nav button{background:var(--mba842-bg,#e2ebfa)!important;color:var(--mba842-ink,#245e9e)!important;border:1px solid transparent!important;min-height:48px!important;padding:5px 2px!important;font-size:11px!important;border-radius:7px!important}
 #mba-v75-live-root.mba842-viewer .mba810-nav button[aria-pressed="true"],#mba-v75-live-root.mba842-viewer .mba810-nav button.mba842-selected{background:var(--mba842-ink,#245e9e)!important;color:white!important}
-#mba-v75-live-root.mba842-viewer .mba762-live-tabs:empty{display:none!important}
+#mba-v75-live-root.mba842-viewer .mba762-live-tabs.mba842-mirrored{display:none!important}
 #mba-v75-live-root.mba842-viewer .mba789-points h2{color:#173553!important;background:transparent!important}
 #mba-v75-live-root.mba842-viewer .mba810-section-title{background:#fff!important;color:#a51e34!important;border:0!important;font-size:15px!important}
 #mba-v75-live-root.mba842-viewer .mba842-hidden-panel{display:none!important}
@@ -12679,7 +12679,7 @@ function mba842ViewerPresentation(){
  mba842NoticePresentation();
  const host=document.getElementById('mba-v75-live-root'),t=active();
  if(!host)return;
- const eligible=!!authUser&&!authUser.isAnonymous&&!mba796PublicLink&&mba793IsViewer()&&mba766PermissionsReady()&&remoteReady&&!readError&&!mba763Denied()&&!host.hidden&&!!t;
+ const eligible=!!authUser&&!authUser.isAnonymous&&mba793IsViewer()&&mba766PermissionsReady()&&remoteReady&&!readError&&!mba763Denied()&&!host.hidden&&!!t;
  host.classList.toggle('mba842-viewer',eligible);
  if(!eligible){mba842Scope='';mba842Overall=false;return;}
  const body=host.querySelector('.mba-v75-live-body'),nav=body?.querySelector('.mba810-nav'),oldTabs=body?.querySelector('.mba762-live-tabs'),event=body?.querySelector('.mba810-event');
@@ -12689,7 +12689,7 @@ function mba842ViewerPresentation(){
  if(brand&&!brand.querySelector('.mba842-credit'))brand.insertAdjacentHTML('beforeend','<small class="mba842-credit">App created by Usthad</small>');
  if(!event.querySelector('.mba842-metrics')){
   const sm=tournamentSummary(t),counts=[t.mbaLeague?mba776Players(t).length:sm.players,t.mbaLeague?mba776Keys(t).reduce((n,k)=>n+mba776Pairs(t,k).length,0):sm.teams,t.fixtures.length];
-  event.insertAdjacentHTML('beforeend','<small>'+esc(t.courts)+' Courts</small><div class="mba842-metrics">'+counts.map((n,i)=>'<div><b>'+esc(n)+'</b><small>'+['Players',t.mbaLeague?'Pairs':'Teams','Matches'][i]+'</small></div>').join('')+'</div>');
+  event.insertAdjacentHTML('beforeend','<small>'+esc(t.courts)+' Courts</small><div class="mba842-metrics">'+counts.map((n,i)=>mba793Feature(i===2?'fixtures':i===0?'teams':'categories')?'<div><b>'+esc(n)+'</b><small>'+['Players',t.mbaLeague?'Pairs':'Teams','Matches'][i]+'</small></div>':'').join('')+'</div>');
  }
  const identity=body.querySelector('.mba811-identity'),notice=body.querySelector('#mba763-live-notices'),controls=body.querySelector('.mba-v75-live-controls');
  if(identity&&body.firstElementChild!==identity)body.prepend(identity);
@@ -12702,7 +12702,8 @@ function mba842ViewerPresentation(){
  if(oldTabs){
   const originalLive=oldTabs.querySelector('[data-mba762-live-tab="live"]');
   if(originalLive)nav.querySelector('[data-mba810-go="live"]')?.remove();
-  for(const b of [...oldTabs.querySelectorAll('button[data-mba762-live-tab]')])nav.append(b);
+  for(const b of [...oldTabs.querySelectorAll('button[data-mba762-live-tab]')]){const existing=[...nav.querySelectorAll('[data-mba762-live-tab]')].find(x=>x.dataset.mba762LiveTab===b.dataset.mba762LiveTab);if(!existing)nav.append(b.cloneNode(true));else existing.setAttribute('aria-pressed',b.getAttribute('aria-pressed')||'false');}
+  oldTabs.classList.add('mba842-mirrored');
  }
  const tabKey=b=>b.dataset.mba762LiveTab||b.dataset.mba810Go||(b.hasAttribute('data-mba841-gallery')?'gallery':b.hasAttribute('data-mba842-overall')?'overall':'');
  const specs={live:['Live Score','radio','#f9e1e5','#b21e35'],fixtures:['Fixtures','calendar','#e2ebfa','#245e9e'],results:['Results','trophy','#dff3e7','#176b42'],overall:['Team Points','chart','#fff0cb','#8b6205'],points:['Categories','layers','#ece3f8','#7442a2'],notices:['Notices','bell','#fce8d6','#985322'],gallery:['Gallery','image','#deeff8','#245a7a'],teams:['Teams','users','#dce7fa','#234e83']};
@@ -12725,8 +12726,10 @@ window.addEventListener('click',e=>{
  const b=e.target.closest('#mba-v75-live-root.mba842-viewer [data-mba842-overall],#mba-v75-live-root.mba842-viewer [data-mba762-live-tab],#mba-v75-live-root.mba842-viewer [data-mba841-gallery]');
  if(!b)return;
  if(b.hasAttribute('data-mba842-overall')){e.preventDefault();e.stopImmediatePropagation();mba842Overall=true;if(mba841Open)mba841CloseGallery();mba842ViewerPresentation();return;}
- mba842Overall=false;
+ mba842Overall=false;if(b.hasAttribute('data-mba762-live-tab')&&mba841Open)mba841CloseGallery();
 },true);
+const mba842PreviousWatch=mba841WatchGallery;
+mba841WatchGallery=function(){mba842Overall=false;mba842PreviousWatch();};
 const mba842PreviousNotice=mbaRenderNotices;
 mbaRenderNotices=function(){mba842PreviousNotice();mba842NoticePresentation();};
 const mba842PreviousLive=mbaV75RenderLive;
