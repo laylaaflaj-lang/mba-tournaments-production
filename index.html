@@ -12470,7 +12470,6 @@ async function mba835Refresh(){if(mba835Busy||mba839Busy||mba836Saving||!isSuper
 const patch={},dates={};for(const [tid,cfg] of Object.entries(catalog)){const t=store.tournaments.find(x=>x.id===tid);if(!t||!cfg.features)continue;try{patch[tid]=mba833Projection(t,cfg.features,mbaAnnouncementItems,mbaVisibilityMap);dates[tid]=mba837Date(t);}catch(err){console.warn('Guest publication requires review',tid,err.message);}}
 const sig=JSON.stringify(mba835Canon({catalog,patch,dates}));if(mba835LastOwner===owner&&mba835Last===sig)return;
 const tx=await runTransaction(ref(db,'v3/guestV1130'),current=>{if(authUser?.uid!==owner||!isSuper()||writePending||readError||!current||!mba835Same(current.catalog,catalog))return;let changed=false;const content={...(current.content||{})},nextCatalog={...current.catalog};for(const [tid,value] of Object.entries(patch)){if(!mba835Same(content[tid],value)){content[tid]=value;changed=true;}if(nextCatalog[tid]?.date!==dates[tid]){nextCatalog[tid]={...nextCatalog[tid],date:dates[tid]};changed=true;}}if(!changed)return;return {...current,catalog:nextCatalog,content};},{applyLocally:false});if(authUser?.uid===owner&&(tx.committed||Object.entries(patch).every(([tid,value])=>mba835Same(tx.snapshot?.val()?.content?.[tid],value)&&tx.snapshot?.val()?.catalog?.[tid]?.date===dates[tid]))){mba835Last=sig;mba835LastOwner=owner;}}catch(e){console.warn('Guest projection refresh unavailable',e.code||e.message);}finally{mba835Busy=false;}}
-setInterval(()=>{void mba835Refresh();},10000);
 /* 11.34: repair already-published pending fixture labels independently of the
    root projection transaction. No permission, assignment, result or live-score writes. */
 let mba839Busy=false;
@@ -12489,7 +12488,7 @@ async function mba839RefreshFixtures(){if(mba839Busy||!authUser||!isSuper()||!re
  }finally{off?.();}
  }
  }catch(e){console.warn('Guest fixture umpire refresh unavailable',e.code||e.message);}finally{mba839Busy=false;}}
-setInterval(()=>{void mba839RefreshFixtures();},10000);
+setInterval(async()=>{await mba839RefreshFixtures();void mba835Refresh();},10000);
 
 
 
