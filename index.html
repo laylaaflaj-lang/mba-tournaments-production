@@ -12377,7 +12377,7 @@ document.addEventListener('click',async e=>{
  if(!accessListReady||!accessScopesReady||!u||mba813Protected(id,u))return;
  if(b.hasAttribute('data-mba813-manage')){
   if(!mba764CanLeave(document.querySelector('form[data-form="access"]')))return;
-  mba793AccessTab='users';editor=null;render();const nodes=mba813Blocked(u)||u.active!==true?[...document.querySelectorAll('[data-mba813-user]')]:[...document.querySelectorAll('form[data-mba792-user]')];const target=nodes.find(n=>(n.dataset.mba813User||n.dataset.mba792User)===id);target?.closest('details')?.setAttribute('open','');target?.scrollIntoView({block:'center'});return;
+  mba845Queries.users='';mba793AccessTab='users';editor=null;render();const nodes=mba813Blocked(u)||u.active!==true?[...document.querySelectorAll('[data-mba813-user]')]:[...document.querySelectorAll('form[data-mba792-user]')];const target=nodes.find(n=>(n.dataset.mba813User||n.dataset.mba792User)===id);target?.closest('details')?.setAttribute('open','');target?.scrollIntoView({block:'center'});return;
  }
  mba813Saving=true;b.disabled=true;
  try{
