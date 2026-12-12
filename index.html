@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101f3a"><meta name="description" content="MBA Tournaments: live badminton fixtures, scores, standings and role-based management."><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MBA Tournaments"><link rel="icon" type="image/png" sizes="192x192" href="./mba-icon-192-v1129.png"><link rel="apple-touch-icon" href="./mba-icon-192-v1129.png"><title>MBA Tournaments — PRODUCTION 11.39</title><link rel="manifest" href="./manifest.webmanifest">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101f3a"><meta name="description" content="MBA Tournaments: live badminton fixtures, scores, standings and role-based management."><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MBA Tournaments"><link rel="icon" type="image/png" sizes="192x192" href="./mba-icon-192-v1129.png"><link rel="apple-touch-icon" href="./mba-icon-192-v1129.png"><title>MBA Tournaments — PRODUCTION 11.40</title><link rel="manifest" href="./manifest.webmanifest">
 <style>
 :root{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#17253d;background:#f2f5fa;color-scheme:light}
 *{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}
@@ -1751,7 +1751,7 @@ body.mba842-signed .mba763-support .mba811-request-status[data-state="rejected"]
 #mba-v75-live-root .mba843-priority-live .mba789-club{color:#40566c!important}
 #mba-v75-live-root .mba843-priority-live .mba792-score{width:36px;min-width:36px;height:36px;padding:0;display:grid;place-items:center;background:#245b9e;color:white}
 #mba-v75-live-root .mba843-priority-live .mba792-score small{display:none}
-</style><style id="mba845-search-css">#view .mba845-search{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px;margin:4px 0}#view .mba845-search input{flex:1;min-width:120px;width:auto;min-height:36px;font-size:13px}#view .mba845-search .btn{min-height:36px;padding:4px 10px}#view .mba845-search small{flex-basis:100%;font-size:11px}#view .mba845-filtered{display:none!important}</style></head>
+</style><style id="mba845-search-css">#view .mba845-search{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px;margin:4px 0}#view .mba845-search input{flex:1;min-width:120px;width:auto;min-height:36px;font-size:13px}#view .mba845-search .btn{min-height:36px;padding:4px 10px}#view .mba845-search small{flex-basis:100%;font-size:11px}#view .mba845-filtered{display:none!important}</style><style>#view .mba846-bulk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%;border-top:1px solid #bbc8d4;padding-top:7px}#view .mba846-bulk small{flex-basis:100%}#view .mba846-bulk select,#view .mba845-search select{min-height:36px;font-size:12px;max-width:100%;width:auto}#view .mba846-choice input{width:18px;height:18px;min-height:0}#view .mba846-choice{display:flex;align-items:center;margin:0 5px 0 0}</style></head>
 <body class="mba809-loading"><div id="mba809-loader" role="status" aria-live="polite"><img src="./mba-official-logo-v1129.svg" alt="MBA"><b>MBA Tournaments</b><span id="mba809-loading-text">Checking account and permissions…</span><button id="mba809-reload" type="button" hidden>Retry / Reload</button></div><div id="mba809-toast" role="status" hidden></div><header><div class="container header-top"><div class="brand-head"><img class="brand-mark mba809-brand-logo" src="./mba-official-logo-v1129.svg" alt="MBA logo"><h1>MBA Tournaments</h1><p>Badminton Tournament Manager</p><span class="mba-maker-credit">App created by <strong>Usthad</strong></span></div></div>
 <div class="container mba-header-controls noprint" aria-label="Display preferences and time"><label class="mba-ui-control"><span>🎨 Color Theme</span><select id="mba-theme-select" aria-label="Color Theme"><option value="classic">Classic Blue</option><option value="light">Light</option><option value="dark">Dark</option><option value="navy">Navy &amp; Gold</option></select></label><label class="mba-ui-control"><span>🌐 Language</span><select id="mba-lang-select" aria-label="Language"><option value="en">English</option><option value="ml">മലയാളം</option></select></label><div class="mba-clock" role="timer" aria-label="Current time"><span class="mba-clock-label">🕒 Time</span><strong id="mba-clock-time">--:--:--</strong></div><button id="mba-global-share-link" class="btn mba-global-share-link noprint" type="button" title="Copy live Production app link">↗ Share App Link</button></div></header>
 <main class="container">
@@ -3010,7 +3010,7 @@ function accessView(){if(!isSuper())return card('User Roles','<p>Only Super Admi
  const editingExisting=!!selected;
  const activePermissions=Object.entries(existing.permissions||{}).filter(([,v])=>v).map(([k])=>k);
  const userFormIntro=editingExisting?`<div class="notice"><b>Editing existing account:</b> ${esc(existing.email||selected)}<br><small>UID: ${esc(selected)} — locked to protect this user's role.</small></div>`:`<div class="notice"><b>Adding a different account</b><br><small>Paste that person's own Firebase UID. An email address is only a label; it does not identify the account.</small></div>`;
- const form=`<form data-form="access" class="sub-form access-panel"><div class="mba764-editor-heading"><h3>Assign or Revoke User Permissions</h3><button type="button" class="btn" data-action="close-access-editor">✕ Close</button></div><small class="mba756-version">PRODUCTION 11.39 · Save confirmation</small>
+ const form=`<form data-form="access" class="sub-form access-panel"><div class="mba764-editor-heading"><h3>Assign or Revoke User Permissions</h3><button type="button" class="btn" data-action="close-access-editor">✕ Close</button></div><small class="mba756-version">PRODUCTION 11.40 · Save confirmation</small>
  ${userFormIntro}
  ${field('Firebase User UID (from their Copy UID button)','userUid',selected,'text',editingExisting?'required readonly maxlength="128"':'required maxlength="128" autocapitalize="off" spellcheck="false"')}
  ${field('User email (label)','userEmail',existing.email||accessRequests[selected]?.email||'','email','maxlength="160"')}
@@ -8842,7 +8842,7 @@ function mba756SaveDialog(state,heading,message,rows=[],permissions=[],note=''){
  d.innerHTML='<div class="mba756-dialog-body"><div class="mba756-symbol" aria-hidden="true">'+symbol+'</div><h2 id="mba756-save-title">'+esc(heading)+'</h2><p class="mba756-message" role="status">'+esc(message)+'</p>'+
  (rows.length?'<dl>'+rows.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd class="'+(k==='Payment Status'?'mba757-status '+(v==='PAID'||v==='NO FEE'?'paid':v==='PARTIAL'?'partial':'unpaid'):'')+'">'+esc(v)+'</dd></div>').join('')+'</dl>':'')+
  (state==='success'&&rows.length&&permissions!==null?'<h3>Saved permissions</h3><ul>'+ (permissions.length?permissions.map(p=>'<li>✓ '+esc(p)+'</li>').join(''):'<li>No permissions selected</li>')+'</ul>':'')+
- (note?'<p class="mba756-note">'+esc(note)+'</p>':'')+'<small class="mba756-version">PRODUCTION 11.39</small>'+
+ (note?'<p class="mba756-note">'+esc(note)+'</p>':'')+'<small class="mba756-version">PRODUCTION 11.40</small>'+
  (state==='pending'?'':state==='confirm'?'<div class="mba757-actions"><button type="button" class="mba757-cancel" data-mba756-ok>Cancel</button><button type="button" class="mba756-ok" data-mba757-confirm>Confirm &amp; Save</button></div>':'<button type="button" class="mba756-ok" data-mba756-ok>OK</button>')+'</div>';
  if(!d.open){try{d.showModal()}catch{d.setAttribute('open','');d.classList.add('mba756-fallback');}}
  if(state!=='pending')d.querySelector('[data-mba756-ok]')?.focus();
@@ -12377,7 +12377,7 @@ document.addEventListener('click',async e=>{
  if(!accessListReady||!accessScopesReady||!u||mba813Protected(id,u))return;
  if(b.hasAttribute('data-mba813-manage')){
   if(!mba764CanLeave(document.querySelector('form[data-form="access"]')))return;
-  mba845Queries.users='';mba793AccessTab='users';editor=null;render();const nodes=mba813Blocked(u)||u.active!==true?[...document.querySelectorAll('[data-mba813-user]')]:[...document.querySelectorAll('form[data-mba792-user]')];const target=nodes.find(n=>(n.dataset.mba813User||n.dataset.mba792User)===id);target?.closest('details')?.setAttribute('open','');target?.scrollIntoView({block:'center'});return;
+  mba845Queries.users='';mba846Filters.users={mode:'both',role:'all'};mba846ClearSelection();mba793AccessTab='users';editor=null;render();const nodes=mba813Blocked(u)||u.active!==true?[...document.querySelectorAll('[data-mba813-user]')]:[...document.querySelectorAll('form[data-mba792-user]')];const target=nodes.find(n=>(n.dataset.mba813User||n.dataset.mba792User)===id);target?.closest('details')?.setAttribute('open','');target?.scrollIntoView({block:'center'});return;
  }
  mba813Saving=true;b.disabled=true;
  try{
@@ -12454,7 +12454,7 @@ const mba816OldPanel=mba813ViewerPanel;
 mba813ViewerPanel=function(){return mba816OldPanel();};
 function mba816Sync(){const uid=mba816Eligible()?authUser.uid:'';if(uid!==mba816Uid){mba816Stop();if(uid){mba816Uid=uid;mba816Sid=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);const ep=mba816Epoch;mba816Off=onValue(ref(db,'.info/connected'),s=>{void mba816Connect(s.val()===true,ep);});}}const admin=authUser&&mba766PermissionsReady()&&isSuper()?authUser.uid:'';if(admin!==mba816AdminUid){mba816AdminOff?.();mba816ClockOff?.();mba816AdminOff=mba816ClockOff=null;mba816AdminUid=admin;mba816Rows={};mba816Status='loading';if(admin){mba816ClockOff=onValue(ref(db,'.info/serverTimeOffset'),s=>{if(mba816AdminUid===admin)mba816Clock=Number(s.val())||0;});mba816AdminOff=onValue(ref(db,mba816Path),s=>{if(mba816AdminUid!==admin||!isSuper())return;mba816Rows=s.val()||{};mba816Status='ready';mba816Paint();},()=>{if(mba816AdminUid===admin){mba816Rows={};mba816Status='denied';mba816Paint();}});}}mba816Paint();}
 const mba816OldRender=render;
-render=function(){mba816OldRender();const host=document.getElementById('mba-v75-live-root');if(authUser?.isAnonymous&&host&&!host.hidden){const head=host.querySelector('.mba-v75-live-header');if(head&&!head.querySelector('.mba816-guest-label'))head.insertAdjacentHTML('beforeend','<small class="mba816-guest-label">Guest · Live Scores only</small>');const logout=host.querySelector('[data-mba-v75-logout]');if(logout)logout.textContent='Sign in / Exit Guest';}const footer=host&&!host.hidden?host.querySelector('footer'):document.querySelector('body>footer');if(footer&&!footer.querySelector('.mba816-version'))footer.insertAdjacentHTML('beforeend',' <small class="mba816-version">· v11.39</small>');mba816Sync();};
+render=function(){mba816OldRender();const host=document.getElementById('mba-v75-live-root');if(authUser?.isAnonymous&&host&&!host.hidden){const head=host.querySelector('.mba-v75-live-header');if(head&&!head.querySelector('.mba816-guest-label'))head.insertAdjacentHTML('beforeend','<small class="mba816-guest-label">Guest · Live Scores only</small>');const logout=host.querySelector('[data-mba-v75-logout]');if(logout)logout.textContent='Sign in / Exit Guest';}const footer=host&&!host.hidden?host.querySelector('footer'):document.querySelector('body>footer');if(footer&&!footer.querySelector('.mba816-version'))footer.insertAdjacentHTML('beforeend',' <small class="mba816-version">· v11.40</small>');mba816Sync();};
 document.addEventListener('visibilitychange',()=>{void mba816Pulse();mba816Paint();});
 window.addEventListener('pagehide',()=>{if(mba816Uid&&mba816Sid&&mba816Conn)void set(ref(db,mba816Path+'/'+mba816Uid+'/sessions/'+mba816Sid),null).catch(()=>{});});
 setInterval(()=>{void mba816Pulse();mba816Paint();},30000);
@@ -12673,7 +12673,7 @@ window.addEventListener('click',e=>{const b=e.target.closest('[data-mba841-photo
 const mba841BeforeRender=render;
 render=function(){mba841BeforeRender();const host=document.getElementById('mba-v75-live-root'),body=host?.querySelector('.mba-v75-live-body'),nav=body?.querySelector('.mba810-nav'),grid=document.querySelector('#view .mba785-dashboard .mba785-grid');
  if(grid&&isSuper()&&mba761CurrentPages().has('gallery')&&!grid.querySelector('[data-mba785-page="gallery"]'))grid.insertAdjacentHTML('beforeend',mba785Tile('calendar','Gallery','data-mba785-page="gallery"'));
- if(nav&&!host.hidden&&authUser&&!mba763Denied()&&active()){if(!nav.querySelector('[data-mba841-gallery]'))nav.insertAdjacentHTML('beforeend','<button type="button" data-mba841-gallery>'+mba810Icon('calendar')+'<span>Gallery</span></button>');if(mba841Open)mba841WatchGallery();const foot=body.querySelector('footer');if(foot)foot.textContent='App created by Usthad · v11.39';if(mbaInstallButton){const qr=body.querySelector('.mba840-public-location');if(qr)qr.before(mbaInstallButton);else body.append(mbaInstallButton);}}
+ if(nav&&!host.hidden&&authUser&&!mba763Denied()&&active()){if(!nav.querySelector('[data-mba841-gallery]'))nav.insertAdjacentHTML('beforeend','<button type="button" data-mba841-gallery>'+mba810Icon('calendar')+'<span>Gallery</span></button>');if(mba841Open)mba841WatchGallery();const foot=body.querySelector('footer');if(foot)foot.textContent='App created by Usthad · v11.40';if(mbaInstallButton){const qr=body.querySelector('.mba840-public-location');if(qr)qr.before(mbaInstallButton);else body.append(mbaInstallButton);}}
  else{if(mba841Open)mba841CloseGallery();if(mbaInstallButton&&mbaInstallButton.parentElement!==document.body)document.body.append(mbaInstallButton);}
  if(!isSuper()||page!=='gallery')mba841SettingsWatch(null);
 };
@@ -12906,7 +12906,7 @@ function mba845Install(){
  const owner=isSuper()&&authUser?authUser.uid:'';if(owner!==mba845Owner){mba845Owner=owner;mba845Queries={};}
  if(!owner||page!=='access'||!['users','requests','activity'].includes(mba793AccessTab))return;
  const view=document.getElementById('view'),nav=view?.querySelector('.mba793-tabs')?.closest('section');if(!nav)return;
- let bar=view.querySelector('#mba845-search');if(!bar){bar=document.createElement('div');bar.id='mba845-search';bar.className='card noprint mba845-search';bar.dataset.tab=mba793AccessTab;bar.innerHTML='<input type="search" id="mba845-query" aria-label="Search users by name or email" placeholder="Search name / email / ID" autocomplete="off"><button type="button" class="btn" data-mba845-clear>Clear</button><small role="status" aria-live="polite"></small>';nav.after(bar);}
+ let bar=view.querySelector('#mba845-search');if(!bar){bar=document.createElement('div');bar.id='mba845-search';bar.className='card noprint mba845-search';bar.dataset.tab=mba793AccessTab;bar.innerHTML='<input type="search" id="mba845-query" aria-label="Search users by name or email" placeholder="Search name / email" autocomplete="off"><button type="button" class="btn" data-mba845-clear>Clear</button><small role="status" aria-live="polite"></small>';nav.after(bar);}
  bar.querySelector('input').value=mba845Queries[mba793AccessTab]||'';mba845Apply();
 }
 document.addEventListener('input',e=>{if(e.target.id!=='mba845-query'||!isSuper()||page!=='access')return;mba845Queries[mba793AccessTab]=e.target.value;mba845Apply();},true);
@@ -12916,6 +12916,118 @@ const mba845PreviousPaint=mba812Paint;
 mba812Paint=function(){mba845PreviousPaint();mba845Apply();};
 const mba845PreviousRender=render;
 render=function(){const focus=document.activeElement?.id==='mba845-query',owner=authUser?.uid,tab=mba793AccessTab;mba845PreviousRender();mba845Install();if(focus&&owner===authUser?.uid&&tab===mba793AccessTab){const input=document.getElementById('mba845-query');if(input){try{input.focus({preventScroll:true});}catch{input.focus();}}}};
+
+function mba846Match(query,names,emails,mode,role,wanted){
+ const norm=v=>String(v??'').normalize('NFKC').toLowerCase().trim();
+ if(wanted!=='all'&&role!==wanted)return false;
+ const fields=mode==='name'?names:mode==='email'?emails:[...names,...emails];
+ return norm(query).split(/\s+/).filter(Boolean).every(q=>fields.some(v=>norm(v).includes(q)));
+}
+function mba846Eligible(id,u,self,owner){
+ return !!id&&id!==self&&id!==owner&&!!u&&u.active===true&&u.role!=='super'&&u.mbaBackup?.record?.role!=='super'&&(!u.mbaStatus||u.mbaStatus==='active');
+}
+function mba846Plan(u,scopes,role,preset,tid){
+ const permissions=u.role===role?{...(u.permissions||{})}:{...preset};
+ for(const k of ['helpSupport','accessRequest','liveNoticesRead','liveFixturesRead'])if(u.permissions?.[k]!==undefined)permissions[k]=u.permissions[k];
+ const next=Object.fromEntries(Object.entries(scopes||{}).map(([k,v])=>[k,{...v,...(role==='viewer'?{edit:false}:{})}]));
+ if(tid)next[tid]={view:true,edit:role!=='viewer'};
+ return {record:{...u,role,permissions,active:true},scopes:next};
+}
+let mba846Filters={},mba846Selection=new Set(),mba846SelectionTab='',mba846Busy=false,mba846Target='umpire',mba846Tournament='';
+function mba846State(tab){return mba846Filters[tab]||(mba846Filters[tab]={mode:'both',role:'all'});}
+function mba846Fields(id){
+ const u=accessList[id]||{},req=accessRequests[id]||{},p=mba812Rows[id]?.profile||{},self=id===authUser?.uid?authUser:{};
+ return {names:[u.name,u.umpireName,u.displayName,req.name,p.name,self?.displayName],emails:[u.email,req.email,p.email,self?.email],role:id===authUser?.uid&&isSuper()?'super':u.role||'viewer'};
+}
+function mba846Matches(id,tab){const f=mba846Fields(id),s=mba846State(tab);return mba846Match(mba845Queries[tab]||'',f.names,f.emails,s.mode,f.role,s.role);}
+function mba846CanSelect(id){return mba846Eligible(id,accessList[id],authUser?.uid,mba763Control.ownerUid);}
+function mba846ClearSelection(){mba846Selection.clear();document.querySelectorAll('input.mba-bulk-select,input[data-mba846-check]').forEach(e=>e.checked=false);}
+function mba846VisibleIds(view,tab){return [...new Set(mba845Rows(view,tab).filter(({id})=>mba846Matches(id,tab)&&mba846CanSelect(id)).map(({id})=>id))];}
+function mba846AddChecks(view,tab){
+ if(tab!=='users')return;
+ for(const {el,id} of mba845Rows(view,tab)){
+  if(!el.matches('form[data-mba792-user]')||el.querySelector('[data-mba846-check]'))continue;
+  const h=el.querySelector('.mba792-user-head');if(!h)continue;
+  const label=document.createElement('label');label.className='mba846-choice';const inp=document.createElement('input');inp.type='checkbox';inp.dataset.mba846Check=id;inp.setAttribute('aria-label','Select '+mba812Name(accessList[id]));label.append(inp);h.prepend(label);
+ }
+}
+function mba846Controls(bar,tab){
+ const s=mba846State(tab);
+ if(!bar.querySelector('#mba846-mode')){
+  const modes='<select id="mba846-mode" aria-label="Search by"><option value="both">Name / Email</option><option value="name">Name only</option><option value="email">Email only</option></select>';
+  const roles='<select id="mba846-role" aria-label="Filter role"><option value="all">All Roles</option>'+Object.keys(rolePresets).map(r=>'<option value="'+esc(r)+'">'+esc(r==='umpire'?'Umpire':mbaV372RoleLabels[r]||r)+'</option>').join('')+'</select>';
+  bar.insertAdjacentHTML('afterbegin',modes);bar.querySelector('[data-mba845-clear]').insertAdjacentHTML('beforebegin',roles);
+  if(tab==='users')bar.insertAdjacentHTML('beforeend','<div class="mba846-bulk"><label class="choice"><input type="checkbox" id="mba846-all"> Select All Filtered Users</label><strong id="mba846-count">0 selected</strong><select id="mba846-target" aria-label="Assign role"><option value="umpire">Set as Umpire</option><option value="scorer">Set as Scorer</option><option value="viewer">Set as Viewer</option><option value="admin">Set as Admin</option></select><select id="mba846-tournament" aria-label="Tournament access"><option value="">Keep existing tournament access</option></select><button type="button" class="btn primary" id="mba846-apply">Apply (0)</button><small>Changing roles applies the role preset. Same-role users retain their rights. Existing tournament access is retained unless a tournament is selected. Viewer removes Edit access.</small></div>');
+ }
+ bar.querySelector('#mba846-mode').value=s.mode;bar.querySelector('#mba846-role').value=s.role;
+ const target=bar.querySelector('#mba846-target'),tour=bar.querySelector('#mba846-tournament');
+ if(target)target.value=mba846Target;
+ if(tour){const html='<option value="">Keep existing tournament access</option>'+store.tournaments.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join('');if(tour.innerHTML!==html)tour.innerHTML=html;tour.value=mba846Tournament;if(!tour.value)mba846Tournament='';}
+}
+const mba846PreviousApply=mba845Apply;
+mba845Apply=function(){
+ if(!isSuper()||page!=='access'||!authUser||authUser.uid!==mba845Owner)return;
+ const view=document.getElementById('view'),bar=view?.querySelector('#mba845-search'),tab=mba793AccessTab;if(!bar||bar.dataset.tab!==tab)return;
+ mba846Controls(bar,tab);mba846AddChecks(view,tab);
+ const rows=mba845Rows(view,tab),all=new Set(),matched=new Set();let editing=0;
+ for(const {el,id} of rows){all.add(id);const match=mba846Matches(id,tab),keep=editor?.kind==='access'&&editor.id===id||el.matches('form[data-mba809-dirty="yes"]')||!!el.querySelector('form[data-mba809-dirty="yes"]');el.classList.toggle('mba845-filtered',!match&&!keep);if(match)matched.add(id);if(!match&&keep)editing++;}
+ bar.querySelector('small[role="status"]').textContent=matched.size+' / '+all.size+' users'+(!matched.size&&all.size?' · No matching users':'')+(editing?' · Unsaved editor kept visible':'');
+ if(tab!=='users')return;
+ const ids=mba846VisibleIds(view,tab);
+ for(const id of mba846Selection)if(!ids.includes(id))mba846Selection.delete(id);
+ for(const box of view.querySelectorAll('input[data-mba846-check],input.mba-bulk-select')){
+  const id=box.dataset.mba846Check||box.value;box.checked=mba846Selection.has(id);if(box.hasAttribute('data-mba846-check'))box.disabled=!mba846CanSelect(id)||mba846Busy;
+ }
+ const allBox=bar.querySelector('#mba846-all'),apply=bar.querySelector('#mba846-apply');allBox.disabled=!ids.length||mba846Busy;allBox.checked=ids.length>0&&ids.every(id=>mba846Selection.has(id));allBox.indeterminate=!allBox.checked&&ids.some(id=>mba846Selection.has(id));
+ bar.querySelector('#mba846-count').textContent=mba846Selection.size+' selected';apply.textContent='Apply ('+mba846Selection.size+')';apply.disabled=!mba846Selection.size||mba846Busy;
+};
+const mba846PreviousInstall=mba845Install;
+mba845Install=function(){
+ const owner=isSuper()&&authUser?authUser.uid:'',tab=page==='access'?mba793AccessTab:'';
+ if(owner!==mba845Owner){mba846Filters={};mba846ClearSelection();mba846Target='umpire';mba846Tournament='';}
+ if(tab!==mba846SelectionTab){mba846ClearSelection();mba846SelectionTab=tab;}
+ mba846PreviousInstall();
+ const bar=document.getElementById('mba845-search');if(bar)bar.querySelector('input[type=search]').placeholder='Search name / email';
+};
+document.addEventListener('input',e=>{if(e.target.id==='mba845-query'){mba846ClearSelection();mba845Apply();}},true);
+document.addEventListener('change',e=>{
+ if(!isSuper()||page!=='access')return;
+ const x=e.target,s=mba846State(mba793AccessTab);
+ if(x.id==='mba846-mode'||x.id==='mba846-role'){if(x.id==='mba846-mode')s.mode=x.value;else s.role=x.value;mba846ClearSelection();mba845Apply();}
+ else if(x.id==='mba846-target')mba846Target=x.value;
+ else if(x.id==='mba846-tournament')mba846Tournament=x.value;
+ else if(x.id==='mba846-all'){mba846Selection=new Set(x.checked?mba846VisibleIds(document.getElementById('view'),'users'):[]);mba845Apply();}
+ else if(x.matches('input[data-mba846-check],input.mba-bulk-select')){const id=x.dataset.mba846Check||x.value;if(x.checked&&mba846CanSelect(id)&&mba846Matches(id,'users'))mba846Selection.add(id);else mba846Selection.delete(id);mba845Apply();}
+},true);
+document.addEventListener('click',e=>{
+ if(!isSuper()||page!=='access')return;
+ if(e.target.closest('[data-mba845-clear]')){mba846Filters[mba793AccessTab]={mode:'both',role:'all'};mba846ClearSelection();mba845Apply();return;}
+ if(e.target.closest('[data-mba813-manage]')){mba846Filters.users={mode:'both',role:'all'};mba846ClearSelection();return;}
+ if(e.target.closest('[data-action="mba-bulk-select-all"]')&&mba793AccessTab==='users'){e.preventDefault();e.stopImmediatePropagation();const ids=mba846VisibleIds(document.getElementById('view'),'users');mba846Selection=new Set(ids.every(id=>mba846Selection.has(id))?[]:ids);mba845Apply();return;}
+ if(e.target.closest('#mba846-apply')){e.preventDefault();e.stopImmediatePropagation();mba846Save().catch(err=>alert('Bulk role: '+errText(err)));}
+},true);
+async function mba846Save(){
+ need(isSuper()&&page==='access'&&mba793AccessTab==='users'&&accessListReady&&accessScopesReady&&navigator.onLine&&!writePending&&!mba755AccessSaving&&!mba813Saving&&!mba846Busy,'User permissions not ready or another save is active.');
+ need(!document.querySelector('#view form[data-mba809-dirty="yes"]')&&!editor,'Finish or close the current user editor first.');
+ const role=mba846Target,tid=mba846Tournament,ids=[...mba846Selection].filter(id=>mba846CanSelect(id)&&mba846Matches(id,'users'));
+ need(['umpire','scorer','viewer','admin'].includes(role)&&ids.length&&ids.length===mba846Selection.size,'Select eligible active users.');
+ need(!tid||store.tournaments.some(t=>t.id===tid),'Tournament unavailable.');
+ const owner=authUser.uid,original=ids.map(id=>({id,u:JSON.stringify(accessList[id]),s:JSON.stringify(accessScopesByUid[id]||{})}));
+ const names=ids.map(id=>mba812Name(accessList[id]));
+ if(!confirm('Set '+ids.length+' selected users as '+role.toUpperCase()+'?\n'+names.join('\n')+'\nChanging roles applies the role preset; same-role rights and support settings are retained. '+(tid?'Grant '+(role==='viewer'?'View':'View & Edit')+' for '+store.tournaments.find(t=>t.id===tid).name+'.':'Keep existing tournament access.')+(role==='viewer'?' Viewer Edit access will be removed.':'')))return;
+ mba846Busy=writePending=true;mba845Apply();
+ try{
+  const fresh=await Promise.all(original.map(async x=>({x,a:(await get(ref(db,'v3/access/'+x.id))).val(),b:(await get(ref(db,'v3/tournamentAccess/'+x.id))).val()||{}})));
+  need(isSuper()&&authUser?.uid===owner&&fresh.every(({x,a,b})=>mba846Eligible(x.id,a,owner,mba763Control.ownerUid)&&JSON.stringify(mba761Canonical(a))===JSON.stringify(mba761Canonical(JSON.parse(x.u)))&&JSON.stringify(mba761Canonical(b))===JSON.stringify(mba761Canonical(JSON.parse(x.s)))),'User data changed. Review and select again.');
+  const now=Date.now(),updates={};
+  for(const {x,a,b} of fresh){const plan=mba846Plan(a,b,role,rolePresets[role],tid);updates['v3/access/'+x.id]={...plan.record,updatedAt:now,updatedBy:owner};updates['v3/tournamentAccess/'+x.id]=plan.scopes;}
+  await update(ref(db),updates);
+  const verified=await Promise.all(ids.map(async id=>{const a=(await get(ref(db,'v3/access/'+id))).val(),b=(await get(ref(db,'v3/tournamentAccess/'+id))).val()||{},expected=updates['v3/access/'+id],scopes=updates['v3/tournamentAccess/'+id];return a?.updatedAt===now&&a.role===role&&Object.keys({...a.permissions,...expected.permissions}).every(k=>a.permissions?.[k]===expected.permissions?.[k])&&Object.keys({...b,...scopes}).every(k=>!!b[k]?.view===!!scopes[k]?.view&&!!b[k]?.edit===!!scopes[k]?.edit);}));
+  mba846ClearSelection();need(verified.every(Boolean),'Write completed but read-back mismatch. Review before retrying.');
+  render();alert('Verified role update for '+ids.length+' users. '+(tid?'Selected tournament access applied.':'Existing tournament access retained; scoring requires Edit access.'));
+ }finally{mba846Busy=writePending=false;mba845Apply();}
+}
+
 
 mbaV7InstallNavigation();
 mbaV71AddNavigationShortcuts();
