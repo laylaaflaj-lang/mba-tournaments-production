@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101f3a"><meta name="description" content="MBA Tournaments: live badminton fixtures, scores, standings and role-based management."><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MBA Tournaments"><link rel="icon" type="image/png" sizes="192x192" href="./mba-icon-192-v1129.png"><link rel="apple-touch-icon" href="./mba-icon-192-v1129.png"><title>MBA Tournaments — PRODUCTION 11.88</title><link rel="manifest" href="./manifest.webmanifest">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101f3a"><meta name="description" content="MBA Tournaments: live badminton fixtures, scores, standings and role-based management."><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MBA Tournaments"><link rel="icon" type="image/png" sizes="192x192" href="./mba-icon-192-v1129.png"><link rel="apple-touch-icon" href="./mba-icon-192-v1129.png"><title>MBA Tournaments — PRODUCTION 11.89</title><link rel="manifest" href="./manifest.webmanifest">
 <style>
 :root{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#17253d;background:#f2f5fa;color-scheme:light}
 *{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}
@@ -2193,7 +2193,7 @@ const firebaseConfig={
  messagingSenderId:'1072532890274',appId:'1:1072532890274:web:8687524cc30f473361adfb'
 };
 const fapp=initializeApp(firebaseConfig),auth=getAuth(fapp),db=getDatabase(fapp);
-const VERSION='11.88-production';
+const VERSION='11.89-production';
 const deep=x=>JSON.parse(JSON.stringify(x));
 const clean=s=>String(s??'').trim();
 const need=(v,msg)=>{if(!v)throw Error(msg)};
@@ -3140,7 +3140,7 @@ function accessView(){if(!isSuper())return card('User Roles','<p>Only Super Admi
  const editingExisting=!!selected;
  const activePermissions=Object.entries(existing.permissions||{}).filter(([,v])=>v).map(([k])=>k);
  const userFormIntro=editingExisting?`<div class="notice"><b>Editing existing account:</b> ${esc(existing.email||selected)}<br><small>UID: ${esc(selected)} — locked to protect this user's role.</small></div>`:`<div class="notice"><b>Adding a different account</b><br><small>Paste that person's own Firebase UID. An email address is only a label; it does not identify the account.</small></div>`;
- const form=`<form data-form="access" class="sub-form access-panel"><div class="mba764-editor-heading"><h3>Assign or Revoke User Permissions</h3><button type="button" class="btn" data-action="close-access-editor">✕ Close</button></div><small class="mba756-version">PRODUCTION 11.88 · Save confirmation</small>
+ const form=`<form data-form="access" class="sub-form access-panel"><div class="mba764-editor-heading"><h3>Assign or Revoke User Permissions</h3><button type="button" class="btn" data-action="close-access-editor">✕ Close</button></div><small class="mba756-version">PRODUCTION 11.89 · Save confirmation</small>
  ${userFormIntro}
  ${field('Firebase User UID (from their Copy UID button)','userUid',selected,'text',editingExisting?'required readonly maxlength="128"':'required maxlength="128" autocapitalize="off" spellcheck="false"')}
  ${field('User email (label)','userEmail',existing.email||accessRequests[selected]?.email||'','email','maxlength="160"')}
@@ -6274,7 +6274,7 @@ async function mbaV374DownloadFiles(files){
 /* Test-only environment warning; make it easy to verify which database is active. */
 (function(){
  const label=document.querySelector('.brand-head .mba-maker-credit');
- if(label)label.title='MBA Production 11.88';
+ if(label)label.title='MBA Production 11.89';
 })();
 
 /* MBA_KERALA_20261120_HOTFIX: Keralaotsavam V2 scoring, bulk entry and live viewer workflow. */
@@ -8670,7 +8670,7 @@ document.addEventListener('change',ev=>{
   const on=[...form.querySelectorAll('input[name="category"]')].some(x=>x.value==='custom'&&x.checked);
   custom.forEach(el=>{el.hidden=!on;const child=el.querySelector('input');if(child)child.required=on;});
  }
- if(ev.target?.id==='mba-v75-live-tournament'){switchTournament(ev.target.value);}
+ if(ev.target?.id==='mba-v75-live-tournament'){if(!mba1189Restricted()||mba1189Permitted().some(t=>t.id===ev.target.value))switchTournament(ev.target.value);}
 },true);
 
 const mbaV75PreviousLiveHome=tournamentView;
@@ -9007,7 +9007,7 @@ function mba756SaveDialog(state,heading,message,rows=[],permissions=[],note=''){
  d.innerHTML='<div class="mba756-dialog-body"><div class="mba756-symbol" aria-hidden="true">'+symbol+'</div><h2 id="mba756-save-title">'+esc(heading)+'</h2><p class="mba756-message" role="status">'+esc(message)+'</p>'+
  (rows.length?'<dl>'+rows.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd class="'+(k==='Payment Status'?'mba757-status '+(v==='PAID'||v==='NO FEE'?'paid':v==='PARTIAL'?'partial':'unpaid'):'')+'">'+esc(v)+'</dd></div>').join('')+'</dl>':'')+
  (state==='success'&&rows.length&&permissions!==null?'<h3>Saved permissions</h3><ul>'+ (permissions.length?permissions.map(p=>'<li>✓ '+esc(p)+'</li>').join(''):'<li>No permissions selected</li>')+'</ul>':'')+
- (note?'<p class="mba756-note">'+esc(note)+'</p>':'')+'<small class="mba756-version">PRODUCTION 11.88</small>'+
+ (note?'<p class="mba756-note">'+esc(note)+'</p>':'')+'<small class="mba756-version">PRODUCTION 11.89</small>'+
  (state==='pending'?'':state==='confirm'?'<div class="mba757-actions"><button type="button" class="mba757-cancel" data-mba756-ok>Cancel</button><button type="button" class="mba756-ok" data-mba757-confirm>Confirm &amp; Save</button></div>':'<button type="button" class="mba756-ok" data-mba756-ok>OK</button>')+'</div>';
  if(!d.open){try{d.showModal()}catch{d.setAttribute('open','');d.classList.add('mba756-fallback');}}
  if(state!=='pending')d.querySelector('[data-mba756-ok]')?.focus();
@@ -12652,7 +12652,7 @@ const mba816OldPanel=mba813ViewerPanel;
 mba813ViewerPanel=function(){return mba816OldPanel();};
 function mba816Sync(){const uid=mba816Eligible()?authUser.uid:'';if(uid!==mba816Uid){mba816Stop();if(uid){mba816Uid=uid;mba816Sid=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);const ep=mba816Epoch;mba816Off=onValue(ref(db,'.info/connected'),s=>{void mba816Connect(s.val()===true,ep);});}}const admin=authUser&&mba766PermissionsReady()&&isSuper()?authUser.uid:'';if(admin!==mba816AdminUid){mba816AdminOff?.();mba816ClockOff?.();mba816AdminOff=mba816ClockOff=null;mba816AdminUid=admin;mba816Rows={};mba816Status='loading';if(admin){mba816ClockOff=onValue(ref(db,'.info/serverTimeOffset'),s=>{if(mba816AdminUid===admin)mba816Clock=Number(s.val())||0;});mba816AdminOff=onValue(ref(db,mba816Path),s=>{if(mba816AdminUid!==admin||!isSuper())return;mba816Rows=s.val()||{};mba816Status='ready';mba816Paint();},()=>{if(mba816AdminUid===admin){mba816Rows={};mba816Status='denied';mba816Paint();}});}}mba816Paint();}
 const mba816OldRender=render;
-render=function(){mba816OldRender();const host=document.getElementById('mba-v75-live-root');if(authUser?.isAnonymous&&host&&!host.hidden){const head=host.querySelector('.mba-v75-live-header');if(head&&!head.querySelector('.mba816-guest-label'))head.insertAdjacentHTML('beforeend','<small class="mba816-guest-label">Guest · Live Scores only</small>');const logout=host.querySelector('[data-mba-v75-logout]');if(logout)logout.textContent='Sign in / Exit Guest';}const footer=host&&!host.hidden?host.querySelector('footer'):document.querySelector('body>footer');if(footer&&!footer.querySelector('.mba816-version'))footer.insertAdjacentHTML('beforeend',' <small class="mba816-version">· v11.88</small>');mba816Sync();};
+render=function(){mba816OldRender();const host=document.getElementById('mba-v75-live-root');if(authUser?.isAnonymous&&host&&!host.hidden){const head=host.querySelector('.mba-v75-live-header');if(head&&!head.querySelector('.mba816-guest-label'))head.insertAdjacentHTML('beforeend','<small class="mba816-guest-label">Guest · Live Scores only</small>');const logout=host.querySelector('[data-mba-v75-logout]');if(logout)logout.textContent='Sign in / Exit Guest';}const footer=host&&!host.hidden?host.querySelector('footer'):document.querySelector('body>footer');if(footer&&!footer.querySelector('.mba816-version'))footer.insertAdjacentHTML('beforeend',' <small class="mba816-version">· v11.89</small>');mba816Sync();};
 document.addEventListener('visibilitychange',()=>{void mba816Pulse();mba816Paint();});
 window.addEventListener('pagehide',()=>{if(mba816Uid&&mba816Sid&&mba816Conn)void set(ref(db,mba816Path+'/'+mba816Uid+'/sessions/'+mba816Sid),null).catch(()=>{});});
 setInterval(()=>{void mba816Pulse();mba816Paint();},30000);
@@ -12733,7 +12733,7 @@ const tx=await runTransaction(ref(db,'v3/guestV1130'),current=>{if(authUser?.uid
    root projection transaction. No permission, assignment, result or live-score writes. */
 let mba839Busy=false;
 const mba839FixtureDirty=new Set();
-/* V11.88: repair only existing published umpire labels in the permitted
+/* V11.89: repair only existing published umpire labels in the permitted
    fixtures AND live projection, never guest permissions or private records. */
 function mba839Plan(t,rows,kind='fixtures'){const patch={};for(const m of t.fixtures||[]){if(!m.a||!m.b||!rows?.[m.id])continue;const c=t.categories.find(x=>x.id===m.categoryId);if(!c)continue;const score=t.results?.[m.id];if(kind==='fixtures'&&(score?.mode==='live'||scoreWinner(score,effectiveRules(t,c,m))))continue;const row=rows[m.id];if(row.sideA!==mba837Side(t,c,m.a).slice(0,240)||row.sideB!==mba837Side(t,c,m.b).slice(0,240)||Number(row.court)!==(Number(m.court)||0)||Number(row.slot)!==(Number(m.slot)||0))continue;const next=mba837Category(t,c,m);if(row.category!==next)patch[m.id]={before:row.category,after:next};}return patch;}
 async function mba839RefreshFixtures(){if(mba839Busy||!authUser||!isSuper()||!remoteReady||writePending||readError||mba836Saving||mba835Busy)return;const uid=authUser.uid,gen=authGeneration;const valid=()=>authUser?.uid===uid&&authGeneration===gen&&isSuper()&&remoteReady&&!readError&&!writePending&&!mba836Saving;mba839Busy=true;try{
@@ -12869,13 +12869,14 @@ async function mba841Manage(kind,id){const t=active(),owner=authUser.uid;if(!t||
  else{const audience=kind==='hide'?'hidden':field('data-mba841-aud')?.value,title=field('data-mba841-title')?.value.trim()||p.title;if(!['hidden','all','public','editors','selected'].includes(audience)||!title||title.length>80)throw Error('Check title and audience.');const allowed={};for(const u of (field('data-mba841-uids')?.value||'').split(/[\s,;]+/).filter(Boolean)){if(!/^[A-Za-z0-9_-]{4,128}$/.test(u))throw Error('Invalid user ID');allowed[u]=true;}if(audience==='selected'&&!Object.keys(allowed).length)throw Error('Select user IDs.');if(audience==='public'&&!confirm('Allow Guests of this published tournament to view/download this photo?'))return;patch['v3/galleryPermissions/'+base]={audience,updatedAt:now,updatedBy:owner,allowedUids:audience==='selected'?allowed:{}};patch['v3/galleryCatalog/'+base]=now;patch['v3/guestGalleryV1136/'+base]=audience==='public'?now:null;if(title!==p.title)patch['v3/posters/'+base]={...p,title};}
  if(authUser?.uid!==owner||!isSuper()||active()?.id!==t.id)throw Error('Account or tournament changed.');await update(ref(db),patch);}
 function mba841CloseGallery(){mba841Open=false;mba841Key='';++mba841Round;mba841Off?.();mba841Off=null;mba841Rows={};document.getElementById('mba841-live-gallery')?.remove();mba841ClosePhoto();}
-function mba841PaintGallery(){const host=document.getElementById('mba-v75-live-root'),body=host?.querySelector('.mba-v75-live-body');if(!mba841Open||!body||host.hidden)return;let panel=body.querySelector('#mba841-live-gallery');if(!panel){panel=document.createElement('section');panel.id='mba841-live-gallery';panel.className='mba841-gallery-panel';body.querySelector('.mba810-nav')?.after(panel);if(!panel.isConnected)body.prepend(panel);}panel.innerHTML='<div class="mba841-actions"><b>Gallery</b><button type="button" class="btn" data-mba841-gallery-close>Close</button></div>'+mba841Cards(mba841Rows);}
+function mba841PaintGallery(){const host=document.getElementById('mba-v75-live-root'),body=host?.querySelector('.mba-v75-live-body');if(!mba841Open||!body||host.hidden)return;let panel=body.querySelector('#mba841-live-gallery');if(!panel){panel=document.createElement('section');panel.id='mba841-live-gallery';panel.className='mba841-gallery-panel';(body.querySelector('.mba1189-tabs')||body.querySelector('.mba810-nav'))?.after(panel);if(!panel.isConnected)body.prepend(panel);}panel.innerHTML='<div class="mba841-actions"><b>Gallery</b><button type="button" class="btn" data-mba841-gallery-close>Close</button></div>'+mba841Cards(mba841Rows);}
 function mba841WatchGallery(){const t=active(),key=authUser&&t&&mba841Open&&!mba763Denied()?authUser.uid+'|'+t.id:'';if(!key){mba841CloseGallery();return;}if(key===mba841Key){mba841PaintGallery();return;}mba841Off?.();mba841Key=key;mba841Rows={};mba841ClosePhoto();const generation=++mba841Round;let revision=0;const tid=t.id;mba841Off=onValue(ref(db,'v3/galleryCatalog/'+tid),async s=>{const rev=++revision,rows={};mba841Rows={};mba841ClosePhoto();mba841PaintGallery();await Promise.all(Object.keys(s.val()||{}).slice(0,10).map(async id=>{try{const p=(await get(ref(db,'v3/posters/'+tid+'/'+id))).val();if(p&&mba841Image(p.imageData))rows[id]=p;}catch{}}));if(generation===mba841Round&&rev===revision){mba841Rows=rows;mba841PaintGallery();}},()=>{if(generation===mba841Round){mba841Rows={};mba841ClosePhoto();mba841PaintGallery();}});mba841PaintGallery();}
 window.addEventListener('click',e=>{const b=e.target.closest('[data-mba841-photo],[data-mba841-gallery],[data-mba841-gallery-close],[data-mba841-save],[data-mba841-hide],[data-mba841-removehd],[data-mba841-delete],[data-mba841-copyphoto],#mba841-upload,#mba841-hd-toggle');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(b.hasAttribute('data-mba841-gallery-close'))return mba841CloseGallery();if(b.hasAttribute('data-mba841-gallery')){if(!authUser||mba763Denied()||!active())return;mba841Open=true;mba841WatchGallery();return;}if(b.dataset.mba841Photo){const tid=active()?.id,id=b.dataset.mba841Id,p=mba841Rows[id]||(isSuper()&&page==='gallery'?mbaGalleryItems[id]:null);if(!tid||!p)return;b.disabled=true;void mba841FileAction(b.dataset.mba841Photo,id,tid,p).catch(x=>alert(errText(x))).finally(()=>{if(b.isConnected)b.disabled=false});return;}if(!isSuper()||mba841Busy)return;mba841Busy=true;b.disabled=true;void(async()=>{if(b.id==='mba841-upload')await mba841Upload();else if(b.id==='mba841-hd-toggle'){const tid=active()?.id;if(!tid)throw Error('Select tournament');const enabled=mba841Settings.hdEnabled===false;if(!enabled&&!confirm('Disable HD downloads and new HD uploads for this tournament?'))return;await set(ref(db,'v3/gallerySettingsV1136/'+tid),{hdEnabled:enabled});}else for(const k of ['save','hide','removehd','delete','copyphoto'])if(b.hasAttribute('data-mba841-'+k))await mba841Manage(k,b.getAttribute('data-mba841-'+k));})().catch(x=>alert(errText(x))).finally(()=>{mba841Busy=false;if(b.isConnected)b.disabled=false});},true);
 const mba841BeforeRender=render;
 render=function(){mba841BeforeRender();const host=document.getElementById('mba-v75-live-root'),body=host?.querySelector('.mba-v75-live-body'),nav=body?.querySelector('.mba810-nav'),grid=document.querySelector('#view .mba785-dashboard .mba785-grid');
  if(grid&&isSuper()&&mba761CurrentPages().has('gallery')&&!grid.querySelector('[data-mba785-page="gallery"]'))grid.insertAdjacentHTML('beforeend',mba785Tile('calendar','Gallery','data-mba785-page="gallery"'));
- if(nav&&!host.hidden&&authUser&&!mba763Denied()&&active()){if(!nav.querySelector('[data-mba841-gallery]'))nav.insertAdjacentHTML('beforeend','<button type="button" data-mba841-gallery>'+mba810Icon('calendar')+'<span>Gallery</span></button>');if(mba841Open)mba841WatchGallery();const foot=body.querySelector('footer');if(foot)foot.textContent='App created by Usthad · v11.88';if(mbaInstallButton){const qr=body.querySelector('.mba840-public-location');if(qr)qr.before(mbaInstallButton);else body.append(mbaInstallButton);}}
+ if(mba1189Restricted()){mba1189Install(host);}
+ else if(nav&&!host.hidden&&authUser&&!mba763Denied()&&active()){if(!nav.querySelector('[data-mba841-gallery]'))nav.insertAdjacentHTML('beforeend','<button type="button" data-mba841-gallery>'+mba810Icon('calendar')+'<span>Gallery</span></button>');if(mba841Open)mba841WatchGallery();const foot=body.querySelector('footer');if(foot)foot.textContent='App created by Usthad · v11.89';if(mbaInstallButton){const qr=body.querySelector('.mba840-public-location');if(qr)qr.before(mbaInstallButton);else body.append(mbaInstallButton);}}
  else{if(mba841Open)mba841CloseGallery();if(mbaInstallButton&&mbaInstallButton.parentElement!==document.body)document.body.append(mbaInstallButton);}
  if(!isSuper()||page!=='gallery')mba841SettingsWatch(null);
 };
@@ -14141,7 +14142,7 @@ document.addEventListener('click',e=>{
  })().catch(err=>alert('Fixed team fixtures: '+errText(err)));
 },true);
 
-/* V11.88: store only display preferences, never auth, private data or score/editor state. */
+/* V11.89: store only display preferences, never auth, private data or score/editor state. */
 const mba1166NavAccessTabs=['users','umpires','viewer','requests','activity','vieweractivity','app','guestpermissions','guestactivity','quickvisibility','advanced'];
 const mba1166NavFixtureTabs=['rules','generate','manual','allplay','reentry','bracket','access'];
 const mba1166NavHomeTabs=['notices','share','location'];
@@ -14200,7 +14201,7 @@ window.addEventListener('pagehide',mba1166NavSave);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')mba1166NavSave();});
 
 
-/* V11.88: common compact team presentation and scoped roster exports. */
+/* V11.89: common compact team presentation and scoped roster exports. */
 const mba1166TeamCss='.mba1166-roster{color:#153454!important;display:grid;gap:8px}.mba1166-roster h3{margin:0;color:#153454!important}.mba1166-roster-card{background:#fff!important;border:1px solid #c6d6e6;border-radius:10px;padding:7px;color:#153454!important}.mba1166-roster-card>summary{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;color:#153454!important}.mba1166-roster-card summary svg{width:94px!important;flex-shrink:0}.mba1166-roster-card summary small{color:#526b81!important;display:block}.mba1166-roster-row{display:grid;grid-template-columns:38px 1fr 1fr;gap:7px;align-items:center;border-top:1px solid #dbe6f0;padding:6px 0;color:#153454!important}.mba1166-roster-row>strong{background:#e0e9f5;border-radius:5px;text-align:center;padding:5px;font-size:11px}.mba1166-roster-row span{min-width:0;overflow-wrap:anywhere;font-size:12px;font-weight:700}.mba1166-roster-row small{font-size:10px;display:block;color:#526b81!important;font-weight:normal}.mba1166-roster-actions{display:flex;gap:5px;flex-wrap:wrap;padding:6px 0}.mba1166-roster-actions button{font-size:11px;padding:5px 8px}.mba1166-roster-points svg{width:76px!important;max-width:100%!important}.mba1166-roster-dialog{max-width:min(95vw,650px);max-height:85vh;overflow:auto;background:#fff;color:#153454;border:1px solid #c6d6e6;border-radius:12px;padding:12px}.mba1166-roster-dialog::backdrop{background:#142c4b99}#mba-v75-live-root section:has(>.mba1166-roster)>h2{color:#153454!important}';
 const mba1166RosterStyle=document.createElement('style');mba1166RosterStyle.textContent=mba1166TeamCss;document.head.append(mba1166RosterStyle);
 function mba1166PlayerLabel(p){
@@ -14299,7 +14300,7 @@ const mba1166RosterRender=render;render=function(){mba1166RosterRender();mba1166
 const mba1166RosterLive=mbaV75RenderLive;mbaV75RenderLive=function(){mba1166RosterLive();mba1166RosterDialogGuard();};
 
 
-/* V11.88 phone Contact Picker: selected contacts only, never full address book.
+/* V11.89 phone Contact Picker: selected contacts only, never full address book.
    No selected numbers are stored until the Super Admin explicitly saves the team form. */
 function mba1169NormalizePhone(raw){
  const value=String(raw??'').trim().normalize('NFKC');
@@ -14415,7 +14416,7 @@ function mba1169ContactPanel(c,g,d,form){
  const unsupported=form.querySelector('[data-contact-support]');if(!mba1169PickerSupported()&&unsupported){unsupported.hidden=false;unsupported.textContent='Direct Contacts is unavailable here. Use Android Chrome, Import VCF, or Paste list.';}
 }
 
-/* MBA 11.88 — private captain contact module.
+/* MBA 11.89 — private captain contact module.
    No private contact data is placed in public tournament/player records, local storage, or the guest app.
    Separate RTDB rules are mandatory. Until deployed, all reads/writes fail closed. */
 const mba1167Path='v3/captainContactsV1167';
@@ -14432,7 +14433,7 @@ function mba1167Groups(t){
  return defs.map(g=>({id:g.id,name:g.name,players:g.players.filter(p=>mba1167Key(p.id)).map(p=>{const club=String(p.club||'').trim(),raw=String(p.name||'').trim(),tail=' '+club;return {id:p.id,pool:String(p.pool||''),name:club&&raw.toUpperCase().endsWith(tail.toUpperCase())?raw.slice(0,-tail.length).trim():raw,club};})}));
 }
 function mba1167Rows(t,g){const used=new Set(),rows=[];for(const k of mba776Keys(t)){const pools=String(k).split(''),ps=pools.map(x=>g.players.filter(p=>p.pool===x&&!used.has(p.id)));if(ps.length===2&&ps.every(p=>p.length<=1)&&ps.some(p=>p.length)){const players=ps.map(p=>p[0]||null);players.filter(Boolean).forEach(p=>used.add(p.id));rows.push({cat:k,players});}}for(const p of g.players)if(!used.has(p.id))rows.push({cat:p.pool||'—',players:[p,null]});return rows;}
-function mba1167Ctx(){const t=active();if(!t?.mbaLeague||!mba1167Key(t.id)||!authUser||!mba1167Key(authUser.uid)||!remoteReady||readError||!mba766PermissionsReady()||mba763Denied()||authUser.isAnonymous||(!isSuper()&&(accessRecord?.active!==true||!viewScope(t.id))))return null;return {tid:t.id,uid:authUser.uid,super:isSuper(),t};}
+function mba1167Ctx(){const t=active();if(!t?.mbaLeague||!mba1167Key(t.id)||!authUser||!mba1167Key(authUser.uid)||!remoteReady||readError||!mba766PermissionsReady()||mba763Denied()||authUser.isAnonymous||mba796PublicLink||!mba763ControlReady||mba1168Archive(t)||['held','revoked','dismissed'].includes(accessRecord?.mbaStatus)||(!isSuper()&&(accessRecord?.active!==true||!viewScope(t.id))))return null;return {tid:t.id,uid:authUser.uid,super:isSuper(),t};}
 const mba1167Stamp=c=>c?c.uid+'|'+c.tid+'|'+(c.super?'super':'member'):'';
 let mba1167RestoreStamp='',mba1167Session='',mba1167Grant={},mba1167Ready=false,mba1167Online=false,mba1167Unsub=[],mba1167Dialog=null,mba1167DialogOff=[],mba1167GrantsStamp='';
 function mba1167Close(){const d=mba1167Dialog;mba1167Dialog=null;if(d&&!mba1167Leaving)try{localStorage.removeItem('mba-captain-panel:'+firebaseConfig.projectId+'|'+mba1167Session);}catch{}for(const off of mba1167DialogOff.splice(0))off();if(d){d.replaceChildren();if(d.open&&typeof d.close==='function')d.close();d.remove();}}
@@ -14473,7 +14474,7 @@ const mba1167Style=document.createElement('style');mba1167Style.textContent=`
 @media(max-width:430px){.mba1176-inline .mba1167-flex{gap:6px}.mba1176-inline .mba1167-flag svg{width:100px}.mba1176-inline .mba1167-row{padding:7px 0}}
 @media print{.mba1176-inline{display:none!important}.mba1176-inline+#view{display:block!important}}
 `;document.head.append(mba1167Style);
-/* V11.88: Captain is a normal in-page section, never a modal on the management page.
+/* V11.89: Captain is a normal in-page section, never a modal on the management page.
    The section is a sibling of #view so app rerenders do not replace the unsaved form. */
 function mba1176Mount(d){
  const view=document.getElementById('view');
@@ -14657,7 +14658,7 @@ const mba1167VersionRender=render;render=function(){mba1167VersionRender();mba11
 const mba1167VersionLive=mbaV75RenderLive;mbaV75RenderLive=function(){mba1167VersionLive();mba1167VersionPaint();};
 window.addEventListener('online',()=>void mba1183Check());document.addEventListener('visibilitychange',()=>void mba1183Check());setInterval(()=>void mba1183Check(),60000);void mba1183Check();
 
-/* V11.88: current session navigation and explicit default are distinct.
+/* V11.89: current session navigation and explicit default are distinct.
    Completed tournaments are archived, not removed from store or public results. */
 const mba1168DefaultKey=()=>authUser?'mba-default-tournament-'+authUser.uid:'';
 const mba1168SessionKey=()=>authUser?'mba-active-tournament-session:'+firebaseConfig.projectId+'|'+authUser.uid:'';
@@ -14713,7 +14714,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mba1168-de
  (async()=>{writePending=true;try{const path=ref(db,'v3/tournaments/'+t.id+'/meta/settings');const tx=await runTransaction(path,cur=>authUser?.uid===owner&&isSuper()?{...(cur||{}),eventStatus:status}:undefined,{applyLocally:false});need(tx.committed,'Status not saved.');const raw=(await get(ref(db,'v3/tournaments/'+t.id))).val();need(raw?.meta?.settings?.eventStatus===status,'Status not verified.');rawTournamentData[t.id]=raw;if(status==='active'){store.selected=t.id;mba1168RememberSession(t.id);mba785Directory=false;page='tournaments';}else{if(mba1168Stored(sessionStorage,mba1168SessionKey())===t.id)try{sessionStorage.removeItem(mba1168SessionKey());}catch{};store.selected=null;mba785Directory=true;page='tournaments';}store=cloudToStore(rawTournamentData);remember();}catch(err){alert(errText(err));}finally{writePending=false;render();}})();
 },true);
 
-/* 11.88: one event title, the dashboard grid is the primary navigation. */
+/* 11.89: one event title, the dashboard grid is the primary navigation. */
 const mba1170Style=document.createElement('style');mba1170Style.textContent=`
 body.mba1170-home #mba785-bar{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:5px!important;padding:8px!important;margin:5px 0!important}
 body.mba1170-home #mba785-bar strong{font-size:17px!important;min-width:0!important;line-height:1.2;overflow-wrap:anywhere}
@@ -14800,7 +14801,7 @@ function mba1174NavPaint(){
 }
 const mba1174Render=render;render=function(){mba1174Render();mba1174NavPaint();};
 
-/* V11.88 — compact Super Admin shortcuts across all management screens. */
+/* V11.89 — compact Super Admin shortcuts across all management screens. */
 const mba1177QuickStyle=document.createElement('style');
 mba1177QuickStyle.textContent=`
 #mba785-bar .mba1177-shortcuts{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%;flex:1 0 100%;margin:2px 0 0;padding:4px 0 0;border-top:1px solid #ffffff32;box-sizing:border-box}
@@ -14814,7 +14815,7 @@ mba1177QuickStyle.textContent=`
 @media(min-width:760px){#mba785-bar .mba1177-shortcuts{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media(max-width:360px){#mba785-bar .mba1177-shortcuts button{font-size:10px!important;min-height:40px!important}}
 @media print{#mba785-bar .mba1177-shortcuts{display:none!important}}
-/* V11.88 — first approved handset screenshot on every management screen. */
+/* V11.89 — first approved handset screenshot on every management screen. */
 #mba785-bar:has(.mba1177-shortcuts){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,30%) minmax(0,28%)!important;align-items:center!important;gap:5px!important;padding:7px 8px!important;margin:5px 0!important}
 #mba785-bar:has(.mba1177-shortcuts)>strong{grid-column:1;grid-row:1;min-width:0!important;max-width:100%!important;font-size:clamp(12px,3.1vw,17px)!important;line-height:1.2;overflow-wrap:normal!important}
 #mba785-bar:has(.mba1177-shortcuts)>strong small{font-size:10px!important;line-height:1.2!important;white-space:normal}
@@ -14829,7 +14830,7 @@ body.mba1170-home #mba785-bar:has(.mba1177-shortcuts)>.mba1177-shortcuts,#mba785
 `;
 document.head.append(mba1177QuickStyle);
 const mba1181MobileStyle=document.createElement('style');mba1181MobileStyle.textContent=`
-/* V11.88 compact phone shell: no controls or information removed. */
+/* V11.89 compact phone shell: no controls or information removed. */
 @media screen and (max-width:759px){
  body>header{padding:0!important;margin:0!important;min-height:0!important}
  body>header .header-top{gap:3px!important;row-gap:3px!important;padding:5px 7px 4px!important;min-height:0!important;border-radius:0 0 6px 6px!important}
@@ -15018,7 +15019,7 @@ function mba860Duration(ms){const n=Math.max(0,Math.floor(ms/1000));return Math.
 function mba860Cards(){return [...document.querySelectorAll(MBA860_SELECTOR)].filter(el=>el.isConnected&&!el.closest('[hidden]')&&!el.closest('.mba842-hidden-panel'));}
 function mba860Id(el){return el.dataset.mba860Match||el.dataset.mba763Match||el.dataset.mba809Match;}
 
-/* V11.88: explicit match start and private server-clock timing; no inferred times. */
+/* V11.89: explicit match start and private server-clock timing; no inferred times. */
 const mba1185Path=(tid,mid)=>'v3/scoringTimingV1185/'+tid+'/'+mid;
 const mba1185Visibility=(tid,id)=>'v3/scoringTimingVisibilityV1185/'+tid+'/'+id;
 let mba1185Busy=false,mba1185Scope='',mba1185Visible=false,mba1185Off=null,mba1185TimeOff=null,mba1185Timing=null,mba1185TimeKey='',mba1185Cards=new Map(),mba1185ToggleScope='',mba1185ToggleOff=null,mba1185ToggleValues=null;
@@ -15049,7 +15050,7 @@ const mba1185OldPublish=mbaKPublishPoint;mbaKPublishPoint=function(){if(!mba1185
 function mba1185ClearCards(){for(const v of mba1185Cards.values())v.off?.();mba1185Cards.clear();document.querySelectorAll('.mba1185-cardclock').forEach(x=>x.remove());}
 function mba1185ResetTiming(){mba1185TimeOff?.();mba1185TimeOff=null;mba1185TimeKey='';mba1185Timing=null;}
 function mba1185Watch(){
- const t=active(),owner=authUser?.uid,allowed=!!owner&&!!t&&!mba763Denied()&&remoteReady&&!readError&&(isSuper()||accessRecord?.active===true&&['umpire','scorer','admin'].includes(accessRecord.role)&&viewScope(t.id));
+ const t=active(),owner=authUser?.uid,allowed=!!owner&&!!t&&!authUser.isAnonymous&&!mba796PublicLink&&!mba763Denied()&&remoteReady&&!readError&&(isSuper()||accessRecord?.active===true&&['umpire','scorer','admin'].includes(accessRecord.role)&&viewScope(t.id));
  const key=allowed?owner+'|'+t.id+'|'+(isSuper()?'super':'staff'):'';
  if(key!==mba1185Scope){mba1185Off?.();mba1185Off=null;mba1185ResetTiming();mba1185Scope=key;mba1185ClearCards();mba1185Visible=allowed&&isSuper();if(key&&!isSuper())mba1185Off=onValue(ref(db,mba1185Visibility(t.id,owner)),snap=>{if(mba1185Scope!==key)return;mba1185Visible=snap.val()===true;mba1185Watch();mba1185Paint();},()=>{if(mba1185Scope===key){mba1185Visible=false;mba1185ResetTiming();mba1185ClearCards();mba1185Paint();}});}
  const u=mbaUmpire,mid=u?.matchId,score=t?.results?.[mid],run=score?.timingRun||u?.timingRun,subkey=key&&mba1185Visible&&mid&&run&&u.tournamentId===t?.id?key+'|'+mid+'|'+run:'';
@@ -15116,7 +15117,7 @@ mba792VisibleIds=function(ids,record,scopes,publics,quick={}){
  return ids.filter(id=>allowed.has(id));
 };
 
-/* V11.88: non-Super active workspace never falls back to archived records.
+/* V11.89: non-Super active workspace never falls back to archived records.
    Legacy direct historical grants remain intact. Current score permission remains separate. */
 function mba1187WorkspaceList(list,superUser,archived){return superUser?list:list.filter(t=>!archived(t));}
 function mba1187WorkspacePool(list,scopes,staff,manual){const assigned=list.filter(t=>scopes[t.id]?.edit===true);return staff&&!manual&&assigned.length?assigned:list;}
@@ -15239,7 +15240,7 @@ const mba1188OldReportRender=render;render=function(){
  if(owner&&authUser?.uid===owner&&id===active()?.id&&mba1188TimingAllowed(active()))for(const el of document.querySelectorAll('.mba793-export')){const check=el.querySelector('[data-mba1188-show-timing]');if(check&&chosen.has(el.querySelector('h2')?.textContent))check.checked=true;}
 };
 
-/* V11.88: contrast and layout only — permissions and scoring logic are unchanged. */
+/* V11.89: contrast and layout only — permissions and scoring logic are unchanged. */
 const mba1188GuestStyle=document.createElement('style');mba1188GuestStyle.textContent=`
 #view button[data-mba-score-match]:not(:disabled){background:#146c43!important;color:#fff!important;border:1px solid #0d5936!important;font-weight:750;min-height:38px}
 #view button.mba809-scorebtn.live:not(:disabled){background:#075b9e!important;border-color:#054d86!important;color:#fff!important}
@@ -15248,6 +15249,229 @@ const mba1188GuestStyle=document.createElement('style');mba1188GuestStyle.textCo
 #mba-umpire-overlay .mba-point-team:nth-child(2) .mba-point-score{color:#982354!important;background:#fbe4ef;border-radius:7px;padding:3px 9px}
 @media(max-width:600px){#mba-umpire-overlay .mba-umpire-head{grid-template-columns:minmax(0,1fr) auto!important}#mba-umpire-overlay .mba-point-score{min-width:50px!important}}
 `;document.head.append(mba1188GuestStyle);
+
+/* V11.89: one compact read-only Live workspace. Standalone Guest is independently
+   authorized by its published catalog, never by this signed-account renderer. */
+function mba1189PublicIds(ids,record,scopes,publics){
+ if(['revoked','dismissed'].includes(record?.mbaStatus))return [];
+ const scoped=record?.scopeOnly===true||record?.mbaStatus==='held';
+ return ids.filter(id=>!!publics[id]&&publics[id]?.visible!==false&&(!scoped||scopes[id]?.view===true||scopes[id]?.edit===true));
+}
+const mba1189VisibleBefore=mba792VisibleIds;
+mba792VisibleIds=function(ids,record,scopes,publics,quick={}){
+ if(mba796PublicLink&&!isSuper())return mba1189PublicIds(ids,record,scopes,publics);
+ return mba1189VisibleBefore(ids,record,scopes,publics,quick);
+};
+function mba1189Restricted(){return !!authUser&&mbaV75LiveRequested()&&(!isSuper()||mba796PublicLink);}
+function mba1189Ready(){return !!authUser&&!authUser.isAnonymous&&mba766PermissionsReady()&&mba763ControlReady&&remoteReady&&!readError&&!mba763Denied()&&!['revoked','dismissed'].includes(accessRecord?.mbaStatus);}
+function mba1189Permitted(){
+ if(!mba1189Ready())return [];
+ return store.tournaments.filter(t=>!mba1168Archive(t)&&(mba796PublicLink?mba1189PublicIds([t.id],accessRecord,userTournamentScopes,publicTournaments).includes(t.id):viewScope(t.id)));
+}
+function mba1189Policy({ready,viewer,publicMode,flags={},defaults={},permissions={},pages=[],role='',dashboard=false,league=false,gallery=false}){
+ const out={};if(!ready)return out;
+ const p=permissions||{},yes=k=>pages.includes(k);
+ if(viewer||publicMode){
+  for(const k of ['live','fixtures','results','overall','categories','teams','notices','help','requests'])out[k]=publicMode?flags[k]===true:defaults[k]===true;
+  out.fixtures=out.fixtures&&p.liveFixturesRead!==false;
+  out.notices=out.notices&&p.liveNoticesRead!==false;
+  out.help=out.help&&p.helpSupport!==false;
+  out.requests=out.requests&&out.help&&p.accessRequest!==false;
+  out.teams=out.teams&&league;
+  out.umpire=false;
+ }else{
+  const staff=['umpire','scorer','admin'].includes(role);
+  out.live=p.liveScoresRead!==false;
+  out.fixtures=p.liveFixturesRead!==false&&(staff?p.umpireFixturesRead===true:yes('fixtures'));
+  out.results=yes('results');
+  out.umpire=staff&&dashboard&&p.umpireDashboardRead===true;
+  out.overall=yes('standings')&&league;
+  out.categories=yes('standings')||yes('categories');
+  out.teams=yes('teams')&&league;
+  out.notices=p.liveNoticesRead!==false;
+  out.help=p.helpSupport!==false;out.requests=out.help&&p.accessRequest!==false;
+ }
+ out.gallery=!publicMode&&gallery===true;
+ return out;
+}
+const mba1189BaseFeature=mba793Feature;
+let mba1189GalleryKey='',mba1189GalleryOff=null,mba1189GalleryRows=new Map(),mba1189GalleryRead=new Map(),mba1189GalleryRevision=0;
+function mba1189GalleryClear(){
+ mba1189GalleryOff?.();mba1189GalleryOff=null;
+ for(const off of mba1189GalleryRows.values())off();
+ mba1189GalleryRows.clear();mba1189GalleryRead.clear();mba1189GalleryKey='';++mba1189GalleryRevision;
+}
+function mba1189GalleryAllowed(t){return !!t&&mba1189GalleryKey===authUser?.uid+'|'+t.id&&[...mba1189GalleryRead.values()].some(Boolean);}
+function mba1189GalleryProbe(t){
+ const k=!!t&&mba1189Restricted()&&mba1189Ready()&&!mba796PublicLink?authUser.uid+'|'+t.id:'';
+ if(k===mba1189GalleryKey)return;
+ mba1189GalleryClear();if(!k)return;mba1189GalleryKey=k;
+ const redraw=()=>{if(mba1189GalleryKey===k&&mba1189Restricted())mbaV75RenderLive();};
+ mba1189GalleryOff=onValue(ref(db,'v3/galleryCatalog/'+t.id),snap=>{
+  if(mba1189GalleryKey!==k)return;const before=mba1189GalleryAllowed(t),revision=++mba1189GalleryRevision;
+  for(const off of mba1189GalleryRows.values())off();
+  mba1189GalleryRows.clear();mba1189GalleryRead.clear();
+  for(const id of Object.keys(snap.val()||{}).slice(0,10)){
+   const off=onValue(ref(db,'v3/posters/'+t.id+'/'+id+'/title'),v=>{
+    if(mba1189GalleryKey!==k||revision!==mba1189GalleryRevision)return;
+    const prev=mba1189GalleryAllowed(t);mba1189GalleryRead.set(id,v.exists());
+    if(!v.exists()&&mba841Rows[id]){delete mba841Rows[id];mba841ClosePhoto();mba841PaintGallery();}
+    if(prev!==mba1189GalleryAllowed(t))redraw();
+   },()=>{
+    if(mba1189GalleryKey!==k||revision!==mba1189GalleryRevision)return;
+    const prev=mba1189GalleryAllowed(t);mba1189GalleryRead.delete(id);
+    if(mba841Rows[id]){delete mba841Rows[id];mba841ClosePhoto();mba841PaintGallery();}if(prev!==mba1189GalleryAllowed(t)){if(!mba1189GalleryAllowed(t))mba841CloseGallery();redraw();}
+   });
+   mba1189GalleryRows.set(id,off);
+  }
+  if(before)redraw();
+ },()=>{if(mba1189GalleryKey===k){++mba1189GalleryRevision;for(const off of mba1189GalleryRows.values())off();mba1189GalleryRows.clear();mba1189GalleryRead.clear();mba841CloseGallery();redraw();}});
+}
+function mba1189Features(t){
+ const permitted=mba1189Permitted().some(x=>x.id===t?.id),viewer=mba793IsViewer(),publicMode=mba796PublicLink;
+ if(!permitted){
+  if(!mba1189Ready())return {};
+  const explicit=publicMode||viewer&&mba763Control.viewerConfigured===true,per=accessRecord?.permissions||{};
+  const help=(explicit?mba763Control.viewerFeatures?.help===true:mba1189BaseFeature('help'))&&per.helpSupport!==false;
+  const requests=help&&(explicit?mba763Control.viewerFeatures?.requests===true:mba1189BaseFeature('requests'))&&per.accessRequest!==false;
+  return {help,requests};
+ }
+ const keys=['live','fixtures','results','overall','categories','teams','notices','help','requests'];
+ const defaults=Object.fromEntries(keys.map(k=>[k,mba1189BaseFeature(k)]));
+ if(viewer&&mba763Control.viewerConfigured===true)for(const k of keys)defaults[k]=mba763Control.viewerFeatures?.[k]===true;
+ const pages=viewer||publicMode?[]:[...mba761CurrentPages()];
+ return mba1189Policy({ready:permitted,viewer,publicMode,flags:mba763Control.viewerFeatures||{},defaults,permissions:accessRecord?.permissions||{},role:accessRecord?.role||'',pages,dashboard:!viewer&&!publicMode&&mba809DashboardAllowed(),league:!!t?.mbaLeague,gallery:mba1189GalleryAllowed(t)});
+}
+const mba1189FeatureBefore=mba793Feature;
+mba793Feature=function(key){return mba1189Restricted()?mba1189Features(active())[key]===true:mba1189FeatureBefore(key);};
+const mba1189TabsBefore=mba762LiveTabs;
+function mba1189Tabs(features){
+ return ['live','umpire','fixtures','results','overall','points','teams','notices','gallery'].filter(k=>features[k==='points'?'categories':k]===true);
+}
+mba762LiveTabs=function(t){return mba1189Restricted()?mba1189Tabs(mba1189Features(t)):mba1189TabsBefore(t);};
+const mba1189Labels={live:'Live Score',umpire:'Umpire',fixtures:'Fixtures',results:'Results',overall:'Team Points',points:'Category Points',teams:'Teams',notices:'Notices',gallery:'Gallery'};
+function mba1189MatchCard(t,m,kind,allowLive){
+ const c=lookup(t,m.categoryId),raw=t.results?.[m.id],winner=kind==='results'?scoreWinner(raw,effectiveRules(t,c,m)):'',live=(kind==='live'||(kind==='fixtures'||kind==='umpire')&&allowLive&&raw?.mode==='live'),show=kind==='results'||live;
+ const side=k=>{
+  const text=mba837Side(t,c,m[k]),parts=String(text||'TBD').split('\n'),team=parts.length>1?parts.shift():'',names=parts.join(' ').split(/\s+&\s+/).filter(Boolean);
+  const entrant=c?.entrants?.find(x=>x.id===m[k]),owner=t.mbaLeague&&entrant?mba790Owner(t,c,entrant):'',flag=owner&&team?mba800Flag(t,owner):'';
+  const score=show?(raw?.mode==='winner'?(winner===k?'W':'—'):raw?.[k]??'—'):null;
+  return '<div class="mba1189-side '+k+(winner?(winner===k?' win':' lose'):'')+'">'+(flag?'<span class="mba1189-flag">'+flag+'</span>':'')+(team?'<span class="mba1189-team">'+esc(team)+'</span>':'')+'<div class="mba1189-players">'+names.map(n=>'<b>'+esc(n)+'</b>').join('')+'</div>'+(show?'<strong class="mba1189-score">'+esc(score)+'</strong>':'')+(winner===k?'<small>🏆 WINNER</small>':'')+'</div>';
+ };
+ const no=mba791MatchNo(t,m),label=mba837SafeLabel(c?.name,45)||'Match',umpire=mba838PublicUmpire(t,m);
+ return '<article data-mba860-match="'+esc(m.id)+'" class="mba1189-match '+(live?'is-live':winner?'is-complete':'is-fixture')+'"><div class="mba1189-meta"><b>'+(live?'● LIVE':winner?'✓ COMPLETED':'◷ UPCOMING')+' · Match '+String(no).padStart(2,'0')+'</b><span>'+esc(label)+' · Court '+esc(m.court||'—')+'</span></div><div class="mba1189-pair">'+side('a')+'<span>VS</span>'+side('b')+'</div><div class="mba1189-foot"><span>Umpire: '+esc(umpire||'Not assigned / published')+'</span><small>Slot '+esc(m.slot||'—')+'</small></div></article>';
+}
+function mba1189Rows(t,kind,features){
+ const rows=t.fixtures.filter(m=>m.a&&m.b).filter(m=>{
+  const r=t.results?.[m.id],w=scoreWinner(r,effectiveRules(t,lookup(t,m.categoryId),m));
+  if(kind==='live')return r?.mode==='live';
+  if(kind==='results')return !!w;
+  if(kind==='umpire')return (accessRecord?.permissions?.umpireAllMatchesRead===true||mba809OwnMatch(t,m))&&(!w||features.results);
+  return !w;
+ }).sort((a,b)=>(a.slot||0)-(b.slot||0)||(a.court||0)-(b.court||0)||String(a.id).localeCompare(String(b.id)));
+ return rows.map(m=>mba1189MatchCard(t,m,kind==='umpire'&&scoreWinner(t.results?.[m.id],effectiveRules(t,lookup(t,m.categoryId),m))?'results':kind,features.live)).join('')||'<p class="mba1189-empty">No '+(kind==='live'?'live matches right now':kind==='results'?'completed matches':'published matches')+'.</p>';
+}
+function mba1189Install(host){
+ if(!mbaInstallButton)return;
+ const mount=host&&!host.hidden?host.querySelector('#mba1189-install'):null;
+ if(mount){if(mbaInstallButton.parentElement!==mount)mount.append(mbaInstallButton);}
+ else if(mbaInstallButton.parentElement!==document.body)document.body.append(mbaInstallButton);
+}
+const mba1189RosterDataBefore=mba1166RosterData;
+mba1166RosterData=function(t){const rows=mba1189RosterDataBefore(t);if(!mba1189Restricted())return rows;const safe=p=>p?{...p,name:mba837SafeLabel(p.name,80)||'Player',club:mba837SafeLabel(p.club,80),pool:mba837SafeLabel(p.pool,20)}:null;return rows.map(g=>({...g,name:mba837SafeLabel(g.name,80)||'Team',rows:g.rows.map(r=>({...r,players:r.players.map(safe)}))}));};
+const mba1189OldLayout=mba810LiveLayout;mba810LiveLayout=function(){if(!mba1189Restricted())mba1189OldLayout();};
+const mba1189OldPresentation=mba842ViewerPresentation;mba842ViewerPresentation=function(){if(!mba1189Restricted())mba1189OldPresentation();};
+const mba1189OldPrioritize=mba843PrioritizeLive;mba843PrioritizeLive=function(){if(!mba1189Restricted())mba1189OldPrioritize();};
+const mba1189OldLive=mbaV75RenderLive;
+mbaV75RenderLive=function(){
+ if(!mba1189Restricted()){
+  mba1189GalleryClear();document.body.classList.remove('mba1189-restricted');
+  return mba1189OldLive();
+ }
+ let host=document.getElementById('mba-v75-live-root');if(!host){host=document.createElement('main');host.id='mba-v75-live-root';document.body.append(host);}
+ if(!mba1189Ready()){
+  mba1189Install(null);host.replaceChildren();host.hidden=true;document.body.classList.remove('mba-v75-live-only','mba1189-restricted');mba1189GalleryClear();mba841CloseGallery();mba1167Watch();return;
+ }
+ const permitted=mba1189Permitted(),t=permitted.find(x=>x.id===store.selected)||permitted[0];
+ if(t&&store.selected!==t.id){store.selected=t.id;remember();}
+ mba1189GalleryProbe(t);
+ mba1166NavRestore();
+ const features=mba1189Features(t),tabs=mba1189Tabs(features),scope=authUser.uid+'|'+(t?.id||'');
+ if(scope!==mba762LiveTabKey){mba762LiveTabKey=scope;mba762LiveTab=tabs[0]||'';}
+ if(!tabs.includes(mba762LiveTab))mba762LiveTab=tabs[0]||'';
+ const chosen=mba762LiveTab;let content='';
+ if(t&&tabs.includes(chosen)){
+  if(['live','fixtures','results','umpire'].includes(chosen))content=mba1189Rows(t,chosen,features);
+  else if(chosen==='overall'&&features.overall)content=mba789Table(t,true);
+  else if(chosen==='points'&&features.categories)content=t.mbaLeague?mba776Keys(t).map(k=>mba1184CategoryTable(t,k,true)).join(''):mbaV75LiveStandings(t);
+  else if(chosen==='teams'&&features.teams)content=mba1166RosterUI(t);
+  else if(chosen==='notices'&&features.notices)content='<div id="mba763-live-notices">'+mba763LiveNotices()+'</div>';
+ }
+ if(!t)content='<p class="mba1189-empty">No active tournament available. Ask Super Admin to grant View access.</p>';
+ else if(!chosen)content='<p class="mba1189-empty">No Live View features granted.</p>';
+ const title=t?(permitted.length>1?'<label class="mba1189-event"><small>Tournament</small><select id="mba-v75-live-tournament" aria-label="Tournament">'+permitted.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===t.id?'selected':'')+'>'+esc(mba792TournamentLabel(x))+'</option>').join('')+'</select></label>':'<div class="mba1189-event"><small>Tournament</small><b>'+esc(t.name)+'</b></div>'):'';
+ const role=mba796PublicLink?'Public Viewer':mba793IsViewer()?'Viewer':String(accessRecord?.role||'User').replace(/_/g,' ');
+ const install=mbaInstallButton?.parentElement?.id==='mba1189-install'?mbaInstallButton:null;if(install)document.body.append(install);
+ document.body.classList.add('mba-v75-live-only','mba1189-restricted');host.classList.remove('mba842-viewer','mba810-live-root');host.hidden=false;
+ host.innerHTML='<header class="mba1189-header"><img src="./mba-official-logo-v1129.svg" alt="MBA logo"><div><h1>MBA Tournaments</h1><small>App created by Usthad</small></div><strong class="mba1183-version noprint">V'+esc(VERSION.split('-')[0])+'</strong></header><div class="mba1189-account"><b>● '+esc(role)+' · Online</b><div>'+(!mbaV75ViewerForced()&&!mba796PublicLink?'<button type="button" data-mba-v75-live-exit>Back to Workspace</button>':'')+'<button type="button" data-mba-v75-logout>Sign out</button></div></div><div class="mba-v75-live-body mba1189-body">'+title+(t?.date?'<div class="mba1189-date">'+esc(dateShow(t.date))+' · '+esc(t.courts)+' Courts</div>':'')+(tabs.length?'<nav class="mba762-live-tabs mba1189-tabs" aria-label="Permitted Live View tabs">'+tabs.map(k=>'<button type="button" data-mba762-live-tab="'+k+'" aria-pressed="'+(k===chosen)+'">'+esc(mba1189Labels[k])+'</button>').join('')+'</nav>':'<nav class="mba762-live-tabs mba1189-tabs" aria-label="Live View tabs"></nav>')+'<div class="mba1189-content">'+(chosen?'<h2>'+esc(mba1189Labels[chosen])+'</h2>':'')+content+'</div>'+(features.help?'<div class="mba793-live-support">'+mba762RequestPanel()+'</div>':'')+'<div id="mba1189-install"></div><footer>App created by Usthad</footer></div>';
+ // Existing authorized gallery data remains governed by the live title/read checks.
+ if(chosen==='gallery'&&features.gallery){mba841Open=true;mba841WatchGallery();}else if(mba841Open)mba841CloseGallery();
+ mba1189Install(host);
+ mba1166RosterDialogGuard();mba1167Watch();mba1185Watch();mba1166NavSave();mba762RefreshRequestUi();
+};
+// Restricted public/Viewer view must not accept synthetic navigation through private actions.
+const mba1189PhotoCurrentBefore=mba841PhotoCurrent;
+mba841PhotoCurrent=function(tid,id){return (!mba1189Restricted()||(mba1189GalleryKey===authUser?.uid+'|'+tid&&mba1189GalleryRead.get(id)===true&&mba762LiveTab==='gallery'))&&mba1189PhotoCurrentBefore(tid,id);};
+const mba1189GalleryPaintBefore=mba841PaintGallery;
+mba841PaintGallery=function(){if(mba1189Restricted()){if(!mba1189GalleryAllowed(active())||mba762LiveTab!=='gallery'){document.getElementById('mba841-live-gallery')?.remove();return;}for(const id of Object.keys(mba841Rows))if(mba1189GalleryRead.get(id)!==true)delete mba841Rows[id];}mba1189GalleryPaintBefore();};
+const mba1189GalleryWatchBefore=mba841WatchGallery;
+mba841WatchGallery=function(){if(mba1189Restricted()&&(!mba1189GalleryAllowed(active())||mba762LiveTab!=='gallery')){mba841CloseGallery();return;}mba1189GalleryWatchBefore();};
+const mba1189WorkspaceBefore=render;render=function(){mba1189WorkspaceBefore();document.body.classList.toggle('mba1189-staff',!!authUser&&!isSuper()&&!mbaV75LiveRequested());};
+const mba1189Style=document.createElement('style');mba1189Style.textContent=`
+body.mba1189-restricted.mba-v75-live-only{background:#f0f3f8!important;color:#122c4d!important;margin:0!important;padding:0!important;min-height:100vh}
+body.mba1189-restricted.mba-v75-live-only>#mba-v75-live-root{background:#f0f3f8!important;color:#122c4d!important;min-height:100vh;padding:0!important;max-width:100%!important;margin:0!important}
+#mba-v75-live-root .mba1189-header{display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;padding:10px 8px!important;background:#102b50!important;color:white!important;border-bottom:3px solid #d4af37!important;line-height:1.15!important;min-height:0!important}
+#mba-v75-live-root .mba1189-header img{width:42px;height:42px;object-fit:contain;background:#fff;border-radius:7px}
+#mba-v75-live-root .mba1189-header h1{font-size:19px!important;margin:0!important;color:white!important}#mba-v75-live-root .mba1189-header small,#mba-v75-live-root .mba1189-header b{display:block;font-size:11px;color:#e3d19c}
+#mba-v75-live-root .mba1189-account{background:white;color:#176b42;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;flex-wrap:wrap}
+#mba-v75-live-root .mba1189-account button{background:#e4edf8!important;border:0!important;color:#183a60!important;padding:6px 9px!important;font-size:11px!important;margin:2px}
+#mba-v75-live-root .mba1189-body{max-width:680px!important;margin:0 auto!important;padding:8px!important;color:#122c4d!important;background:#f0f3f8!important}
+#mba-v75-live-root .mba1189-event{background:#122c4d!important;padding:8px 10px!important;border-radius:8px 8px 0 0;color:#fff!important;display:block}
+#mba-v75-live-root .mba1189-event b{display:block;font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+#mba-v75-live-root .mba1189-event small{font-size:10px;color:#dce5f2}
+#mba-v75-live-root .mba1189-event select{width:100%;font-size:15px!important;color:#fff!important;background:#223c5b!important;border:1px solid #61768f!important;border-radius:5px;padding:7px}
+#mba-v75-live-root .mba1189-date{background:#122c4d;color:#dce5f2;padding:0 10px 8px;border-radius:0 0 8px 8px;font-size:11px;margin-bottom:7px}
+#mba-v75-live-root .mba1189-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px!important;margin:7px 0!important;padding:0!important;overflow:visible!important}
+#mba-v75-live-root .mba1189-tabs button{display:flex!important;align-items:center;justify-content:center;min-width:0!important;white-space:normal!important;line-height:1.15!important;min-height:40px!important;border:0!important;border-radius:6px!important;padding:6px 3px!important;background:#e3edfc!important;color:#235ba5!important;font-size:11px!important;font-weight:750!important}
+#mba-v75-live-root .mba1189-tabs button[aria-pressed=true]{background:#235ba5!important;color:#fff!important}
+#mba-v75-live-root .mba1189-tabs button[data-mba762-live-tab=live]{background:#fce5e8!important;color:#b42335!important}#mba-v75-live-root .mba1189-tabs button[data-mba762-live-tab=live][aria-pressed=true]{background:#b42335!important;color:#fff!important}
+#mba-v75-live-root .mba1189-content{min-width:0;color:#122c4d}#mba-v75-live-root .mba1189-content h2{font-size:15px!important;margin:7px 0!important;color:#122c4d!important}
+#mba-v75-live-root .mba1189-match{background:#fff;border:1px solid #d8e0ec;border-radius:8px;padding:6px;margin:5px 0;color:#122c4d;overflow:hidden}
+#mba-v75-live-root .mba1189-match.is-live{border-left:4px solid #b42335}
+#mba-v75-live-root .mba1189-meta,#mba-v75-live-root .mba1189-foot{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:11px;color:#536780;padding:3px 0}
+#mba-v75-live-root .mba1189-meta{border-bottom:1px solid #e3e8f1}#mba-v75-live-root .mba1189-meta b{color:#235ba5}#mba-v75-live-root .is-live .mba1189-meta b{color:#b42335}#mba-v75-live-root .is-complete .mba1189-meta b{color:#176b42}
+#mba-v75-live-root .mba1189-foot{border-top:1px solid #e3e8f1;font-weight:650}
+#mba-v75-live-root .mba1189-pair{display:grid;grid-template-columns:minmax(0,1fr) 23px minmax(0,1fr);gap:3px;align-items:stretch;margin:5px 0}
+#mba-v75-live-root .mba1189-pair>span{align-self:center;text-align:center;font-size:10px;font-weight:800;color:#536780}
+#mba-v75-live-root .mba1189-side{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:0;gap:3px;padding:4px;background:#eef3fa;border-radius:6px;color:#122c4d}
+#mba-v75-live-root .mba1189-side.b{background:#edf5f1}#mba-v75-live-root .mba1189-side.win{background:#dff3e7;box-shadow:inset 0 0 0 1px #aad9bb}
+#mba-v75-live-root .mba1189-flag svg{width:52px!important;height:auto!important;display:block}#mba-v75-live-root .mba1189-team{font-size:10px;color:#294c70;font-weight:800}#mba-v75-live-root .mba1189-players{font-size:12px;line-height:1.17;overflow-wrap:anywhere}#mba-v75-live-root .mba1189-players b{display:block}
+#mba-v75-live-root .mba1189-score{font-size:24px;font-weight:850;line-height:1.12;color:#235ba5}#mba-v75-live-root .mba1189-side.b .mba1189-score{color:#187546}
+#mba-v75-live-root .mba1189-empty{padding:8px;background:#fff;border-radius:7px;color:#536780;font-size:12px;margin:5px 0}
+#mba-v75-live-root #mba1189-install{display:flex;justify-content:center;align-items:center;margin:0;padding:0}
+#mba-v75-live-root #mba1189-install:empty{display:none!important}
+#mba-v75-live-root #mba1189-install #pwa-install:not([hidden]){display:block!important;margin:6px auto!important;max-width:100%!important;background:#12365e!important;color:#fff!important;position:static!important}
+#mba-v75-live-root .mba1189-body footer{background:transparent!important;color:#536780!important;padding:7px!important;font-size:10px!important;text-align:center}
+body.mba1189-staff #view .mba-fixture-item,body.mba1189-staff #view .mba809-match{background:#fff!important;border:1px solid #d8e0ec!important;border-radius:8px!important;color:#122c4d!important;padding:6px!important;margin:5px 0!important}
+body.mba1189-staff #view .mba-fixture-item .mba-fixture-pairs{display:grid!important;grid-template-columns:minmax(0,1fr) 23px minmax(0,1fr)!important;gap:3px!important;align-items:stretch!important}
+body.mba1189-staff #view .mba-fixture-item .mba-fixture-side{min-width:0;overflow-wrap:anywhere;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;background:#eef3fa!important;border-radius:6px!important;padding:4px!important;color:#122c4d!important;text-align:center!important}
+body.mba1189-staff #view .mba-fixture-item .mba-fixture-side:last-child{background:#edf5f1!important}body.mba1189-staff #view .mba-fixture-item .mba-fixture-side.mba-winning{background:#dff3e7!important}
+body.mba1189-staff #view .mba-fixture-item .mba792-side-wrap,body.mba1189-staff #view .mba-fixture-item .mba803-pair{min-width:0;flex-direction:column!important;gap:3px!important;align-items:center!important}
+body.mba1189-staff #view .mba-fixture-item .mba803-flag{flex:auto!important;width:52px!important}body.mba1189-staff #view .mba-fixture-item .mba803-flag svg{width:52px!important;height:auto!important}
+body.mba1189-staff #view .mba-fixture-item .mba791-entry{align-items:center!important}body.mba1189-staff #view .mba-fixture-item .mba791-person{font-size:12px!important;line-height:1.2!important;overflow-wrap:anywhere}
+body.mba1189-staff #view .mba-fixture-item .mba-fixture-meta,body.mba1189-staff #view .mba-fixture-item .mba-fixture-bottom{gap:4px!important;flex-wrap:wrap!important}
+@media(max-width:380px){#mba-v75-live-root .mba1189-tabs button{font-size:10px!important}#mba-v75-live-root .mba1189-header h1{font-size:17px!important}}
+`;document.head.append(mba1189Style);
 
 mbaV7InstallNavigation();
 mbaV71AddNavigationShortcuts();
